@@ -86,9 +86,10 @@ def test_the_brand_is_themes(test_app, params):
     assert "--brand-" not in brand.replace("--hub-brand-", "")
 
 
-def test_the_shell_never_links_themes_web_font(test_app):
-    """theme's font_url points at Google Fonts by default; the shell serves
-    Inter itself."""
+def test_the_shell_never_links_themes_web_font(test_app, params):
+    """theme's font_url points at Google Fonts unless the product says
+    otherwise; the shell serves Inter itself and never links it."""
+    params(THEME_TOKENS={"font_url": "https://fonts.googleapis.com/css2?family=Inter"})
     with test_app.test_request_context("/"):
         tokens = render_template_string("{{ theme_tokens | tojson }}")
     html = _render(test_app)
@@ -98,7 +99,7 @@ def test_the_shell_never_links_themes_web_font(test_app):
 
 
 def test_the_site_is_named_where_there_is_no_logo(test_app, params):
-    params(SITE_NAME="Rainfall Hub", SITE_LOGO="")
+    params(SITE_NAME="Rainfall Hub", SITE_LOGO="", HUB_SHELL_LOGO_COMPACT="")
 
     html = _render(test_app)
 
@@ -165,22 +166,21 @@ def test_a_footer_without_parameters_says_nothing_of_its_own(test_app, params):
     assert 'class="hub-footer-link"' not in footer
 
 
-def test_the_header_menu_draws_its_slot(test_app):
+def test_the_header_menu_draws_its_slot(test_app, monkeypatch):
     """Where explore puts the header's search box, with the button that opens
-    it as a drawer on a phone."""
-    from splent_framework.hooks.template_hooks import (
-        register_template_hook,
-        remove_template_hook,
-    )
+    it as a drawer on a phone. The slot holds this test's box alone, whatever
+    the product's features put there."""
+    from markupsafe import Markup
 
-    def search_box():
-        return '<form class="hub-test-search" role="search"></form>'
+    every_slot = test_app.jinja_env.globals["render_template_hooks"]
 
-    register_template_hook("layout.header.menu", search_box)
-    try:
-        html = _render(test_app)
-    finally:
-        remove_template_hook("layout.header.menu", search_box)
+    def slots(name):
+        if name == "layout.header.menu":
+            return Markup('<form class="hub-test-search" role="search"></form>')
+        return every_slot(name)
+
+    monkeypatch.setitem(test_app.jinja_env.globals, "render_template_hooks", slots)
+    html = _render(test_app)
 
     menu = html.split('id="hub-header-menu">', 1)[1].split("</div>", 1)[0]
     assert '<form class="hub-test-search" role="search"></form>' in menu
