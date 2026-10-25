@@ -31,6 +31,18 @@ def init_feature(app):
             subfolder="dist",
             filename=filename,
         )
+    # The public site's pages are drawn in the app shell (shell('public')),
+    # so the stylesheet public's home takes its two columns from comes there
+    # too. Registered again for the app shell, the asset serves both; in a
+    # product without public its route does not resolve and nothing loads.
+    register_asset(
+        "css",
+        "public.assets",
+        order=100,
+        shell="app",
+        subfolder="css",
+        filename="home.css",
+    )
     # theme's 404, the one page theme's public shell still draws in a hub,
     # wears the hub's error card. Registered as a skin is, so it comes after
     # theme's public.css.
