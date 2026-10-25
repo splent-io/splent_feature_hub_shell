@@ -9,6 +9,9 @@
   "dependencies": {
     "@adminkit/core": "3.3.0",
     "@phosphor-icons/core": "2.1.1",
+    "@popperjs/core": "2.11.8",
+    "bootstrap": "5.2.0",
+    "feather-icons": "4.29.0",
     "inter-ui": "4.1.1"
   },
   "splent": {
@@ -22,7 +25,7 @@
         "kind": "lib",
         "global": "bootstrap",
         "version": "5.2.0",
-        "from": "@adminkit/core/dist/js/app.js"
+        "from": "bootstrap"
       },
       "bootstrap-css": {
         "kind": "css",
@@ -32,8 +35,9 @@
       "icons": {
         "kind": "icons",
         "set": "feather",
+        "global": "feather",
         "version": "4.29.0",
-        "from": "@adminkit/core/dist/js/app.js"
+        "from": "feather-icons"
       }
     }
   }

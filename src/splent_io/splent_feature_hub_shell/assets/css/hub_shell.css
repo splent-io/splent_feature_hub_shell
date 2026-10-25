@@ -2117,38 +2117,14 @@ hr {
     --bs-nav-link-hover-color: var(--hub-primary);
 }
 
-/* The trail the shell draws under its band. AdminKit's build of Bootstrap
-   leaves the breadcrumb out, so the shell lays it out itself, with
-   Bootstrap's variables: a row of crumbs, a slash between two. */
 .breadcrumb {
     --bs-breadcrumb-margin-bottom: 1.25rem;
     --bs-breadcrumb-font-size: 1.075rem;
     --bs-breadcrumb-divider-color: var(--hub-gray-600);
     --bs-breadcrumb-item-padding-x: .5rem;
     --bs-breadcrumb-item-active-color: var(--hub-text-muted);
-    display: flex;
-    flex-wrap: wrap;
-    margin-bottom: var(--bs-breadcrumb-margin-bottom);
-    padding: 0;
     color: var(--hub-text-muted);
-    font-size: var(--bs-breadcrumb-font-size);
     font-weight: var(--hub-fw-medium);
-    list-style: none;
-}
-
-.breadcrumb-item + .breadcrumb-item {
-    padding-left: var(--bs-breadcrumb-item-padding-x);
-}
-
-.breadcrumb-item + .breadcrumb-item::before {
-    float: left;
-    padding-right: var(--bs-breadcrumb-item-padding-x);
-    color: var(--bs-breadcrumb-divider-color);
-    content: var(--bs-breadcrumb-divider, "/");
-}
-
-.breadcrumb-item.active {
-    color: var(--bs-breadcrumb-item-active-color);
 }
 
 .breadcrumb-item a {
@@ -2271,41 +2247,11 @@ hr {
 
 /* ── Components: alerts and tooltips ───────────────────────────────────── */
 
-/* The flashed messages the shell draws over the content. AdminKit's build
-   of Bootstrap leaves the alert out, so the shell lays it out itself, with
-   Bootstrap's variables: a box in a dashed line of its own colour, and the
-   close button in its top right corner. */
 .alert {
-    --bs-alert-bg: transparent;
-    --bs-alert-color: inherit;
-    --bs-alert-border-color: transparent;
     --bs-alert-border-radius: var(--hub-radius);
     --bs-alert-padding-x: 1.25rem;
     --bs-alert-padding-y: 1rem;
-    --bs-alert-margin-bottom: 1rem;
-    position: relative;
-    margin-bottom: var(--bs-alert-margin-bottom);
-    padding: var(--bs-alert-padding-y) var(--bs-alert-padding-x);
     border: 1px dashed;
-    border-radius: var(--bs-alert-border-radius);
-    background-color: var(--bs-alert-bg);
-    color: var(--bs-alert-color);
-}
-
-.alert-heading {
-    color: inherit;
-}
-
-.alert-dismissible {
-    padding-right: 3rem;
-}
-
-.alert-dismissible .btn-close {
-    position: absolute;
-    top: 0;
-    right: 0;
-    z-index: 2;
-    padding: 1.25rem 1rem;
 }
 
 .alert-primary { --bs-alert-color: var(--hub-primary); --bs-alert-bg: var(--hub-primary-light); --bs-alert-border-color: var(--hub-primary); }

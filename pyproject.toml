@@ -96,18 +96,18 @@ signals  = []
 services  = []
 templates = ["400.html", "401.html", "403.html", "500.html", "base_template.html", "hub_shell/app.html", "hub_shell/errors/400.html", "hub_shell/errors/401.html", "hub_shell/errors/500.html", "hub_shell/public.html"]
 models    = []
-hooks     = ["layout.anonymous_sidebar", "layout.footer", "layout.head.css", "layout.header.menu", "layout.navbar.anonymous", "layout.navbar.authenticated", "layout.navbar.items", "layout.navbar.user", "layout.scripts", "layout.sidebar.authenticated.items", "layout.sidebar.top"]
+hooks     = ["layout.anonymous_sidebar", "layout.authenticated_sidebar", "layout.footer", "layout.head.css", "layout.header.menu", "layout.navbar.anonymous", "layout.navbar.authenticated", "layout.navbar.items", "layout.navbar.user", "layout.scripts", "layout.sidebar.authenticated.items", "layout.sidebar.top"]
 routes    = true
 
 [tool.splent.contract.frontend]
 entries  = ["hub_shell", "hub_shell_error"]
 peers    = {}
 shell    = {}
-provides = { "bootstrap" = { "kind" = "lib", "global" = "bootstrap", "version" = "5.2.0", "from" = "@adminkit/core/dist/js/app.js" }, "bootstrap-css" = { "kind" = "css", "version" = "5.2.0", "from" = "@adminkit/core/dist/css/app.css" }, "icons" = { "kind" = "icons", "set" = "feather", "version" = "4.29.0", "from" = "@adminkit/core/dist/js/app.js" } }
+provides = { "bootstrap" = { "kind" = "lib", "global" = "bootstrap", "version" = "5.2.0", "from" = "bootstrap" }, "bootstrap-css" = { "kind" = "css", "version" = "5.2.0", "from" = "@adminkit/core/dist/css/app.css" }, "icons" = { "kind" = "icons", "set" = "feather", "global" = "feather", "version" = "4.29.0", "from" = "feather-icons" } }
 consumes = {}
 csp      = {}
-bundled  = { "@adminkit/core" = "3.3.0 MIT", "@phosphor-icons/core" = "2.1.1 MIT", "inter-ui" = "4.1.1 OFL-1.1", "webpack" = "5.112.2 MIT" }
-manifest_sha256 = "d1c80d00bcd4f8707c6a429697e03922ae3e6acd1e51a4202d965d3aee6662ae"
+bundled  = { "@adminkit/core" = "3.3.0 MIT", "@phosphor-icons/core" = "2.1.1 MIT", "@popperjs/core" = "2.11.8 MIT", "bootstrap" = "5.2.0 MIT", "feather-icons" = "4.29.0 MIT", "inter-ui" = "4.1.1 OFL-1.1", "webpack" = "5.112.2 MIT" }
+manifest_sha256 = "b218cb958c7573acb2d310f01e99415078bb39ae508015bb3a80817949ec883d"
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 # What this feature reads from the environment, and what it falls back to.

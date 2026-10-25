@@ -52,16 +52,18 @@ def test_a_page_is_drawn_in_the_frame(test_app):
     assert re.search(r"<title>Rainfall readings · [^<]+</title>", html)
 
 
-def test_the_shell_loads_adminkit_its_skin_and_its_script(test_app):
+def test_the_shell_loads_bootstrap_its_skin_and_its_script(test_app):
     html = _render(test_app)
 
     stylesheets = re.findall(r'<link rel="stylesheet" href="([^"]+)"', html)
     scripts = re.findall(r'<script src="([^"]+)"', html)
-    # First AdminKit's Bootstrap, then the skin over it, before any feature's.
+    # AdminKit's Bootstrap, Bootstrap's components it leaves out, then the
+    # skin, before any feature's stylesheet.
     assert stylesheets[0].startswith("/hub_shell/dist/adminkit/css/app.css")
-    assert stylesheets[1].startswith("/hub_shell/dist/hub_shell.css")
-    assert scripts[0].startswith("/hub_shell/dist/adminkit/js/app.js")
-    assert scripts[1].startswith("/hub_shell/dist/hub_shell.bundle.js")
+    assert stylesheets[1].startswith("/hub_shell/dist/bootstrap/components.css")
+    assert stylesheets[2].startswith("/hub_shell/dist/hub_shell.css")
+    # Bootstrap's JavaScript and feather are in the shell's bundle, first.
+    assert scripts[0].startswith("/hub_shell/dist/hub_shell.bundle.js")
     # Nothing from another site: no CDN, no Google Fonts.
     assert not [url for url in stylesheets + scripts if "//" in url]
 

@@ -1,8 +1,12 @@
 /* The hub shell's script, the entry of its bundle (hub_shell.bundle.js),
- * loaded right after AdminKit's app.js, at the end of the page (so what it
- * reads is already parsed). The toolchain extracts the stylesheets it
- * imports into hub_shell.css, which the shell registers for its pages.
+ * loaded at the end of the page (so what it reads is already parsed),
+ * before any feature's. The toolchain extracts the stylesheets it imports
+ * into hub_shell.css, which the shell registers for its pages.
  *
+ * - The page's singletons, which the shell provides (splent.provides):
+ *   Bootstrap's JavaScript as window.bootstrap, whose data-API listens on
+ *   the document, and feather as window.feather, which draws every
+ *   data-feather icon once the page is parsed.
  * - The chrome's icons. The features' slot markup in the sidebar and the
  *   header names feather icons; the chrome draws those it has a duotone
  *   icon for with it, from the table the page carries (#hub-chrome-icons,
@@ -27,12 +31,18 @@
  * - The header's menus open right under it, and the account menu and the
  *   menus features put among the header's buttons open on hover from a
  *   desktop, as uvlhub.io's do; a click on an open one leaves it open.
- * - Bootstrap starts no tooltip or popover by itself, and AdminKit does not
- *   either. Every element that asks for one with data-bs-toggle gets it
+ * - Bootstrap starts no tooltip or popover by itself. Every element that asks for one with data-bs-toggle gets it
  *   once the page is parsed. Content a feature draws later starts its own.
  */
+import * as bootstrap from "bootstrap";
+import feather from "feather-icons";
+
 import "../css/hub_shell.css";
 import "../css/legacy-features.css";
+
+window.bootstrap = bootstrap;
+window.feather = feather;
+document.addEventListener('DOMContentLoaded', () => feather.replace());
 
 (function () {
     'use strict';

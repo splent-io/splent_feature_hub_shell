@@ -154,7 +154,9 @@ The shell's bundle is built by the SPLENT toolchain from `frontend/`
 
 | npm package | Licence | What the shell takes |
 |---|---|---|
-| `@adminkit/core` 3.3.0 | MIT | AdminKit's build of Bootstrap 5.2.0: `css/app.css` and `js/app.js`, which sets `window.bootstrap` and `window.feather` and draws every `data-feather` icon. Copied as they are, byte for byte |
+| `@adminkit/core` 3.3.0 | MIT | AdminKit's build of Bootstrap 5.2.0's stylesheet, `css/app.css`, which the look is drawn on. Copied as it is, byte for byte |
+| `bootstrap` 5.2.0, `@popperjs/core` 2.11.8 | MIT | Bootstrap's JavaScript, in the shell's bundle as `window.bootstrap`; and Bootstrap's own rules for the components AdminKit's build leaves out (the alert, the breadcrumb, the modal, the tooltip, the popover, the toast, the spinners, the progress bar and the pagination), taken from its stylesheet as they are, in `bootstrap/components.css` |
+| `feather-icons` 4.29.0 | MIT | The icons the features name, in the shell's bundle as `window.feather`, which draws every `data-feather` icon once the page is parsed |
 | `inter-ui` 4.1.1 | OFL-1.1 | Inter's four weights (400, 500, 600, 700), which the skin's `@font-face` rules point at |
 | `@phosphor-icons/core` 2.1.1 | MIT | The duotone icons of the chrome, built into one sprite, `phosphor/duotone.svg` (`frontend/webpack.extra.js`) |
 
@@ -162,22 +164,19 @@ The shell registers them for its app shell, in this order:
 
 | Order | Asset | What it is |
 |---|---|---|
-| 0 | `adminkit/css/app.css`, `adminkit/js/app.js` | Bootstrap, feather |
-| 10 | `hub_shell.css`, `hub_shell.bundle.js` | The skin and `legacy-features.css`; the sidebar's folding and drawers, the mode, the chrome's icons, the tooltips and popovers, the header's menus |
+| 0 | `adminkit/css/app.css` | AdminKit's Bootstrap |
+| 5 | `bootstrap/components.css` | Bootstrap's components AdminKit's build leaves out |
+| 10 | `hub_shell.css`, `hub_shell.bundle.js` | The skin and `legacy-features.css`; Bootstrap's JavaScript and feather, then the sidebar's folding and drawers, the mode, the chrome's icons, the tooltips and popovers, the header's menus |
 | 200 | `hub_shell_error.css`, public shell only | theme's 404 as the hub's error card |
 
 The features' own assets sit at 100. As the provider of the page's shared
 libraries, the shell declares in `splent.provides` of
 `frontend/package.json` what features may take from it without bundling:
 `bootstrap` (`window.bootstrap`) and `bootstrap-css` 5.2.0, and the
-`feather` icons. Nothing loads from another site.
-
-AdminKit's build of Bootstrap leaves out the alert, the breadcrumb, the
-modal, the tooltip, the popover, the toast, the spinners, the progress bar
-and the pagination; Bootstrap's JavaScript drives all of them. The shell
-lays out the two it draws itself, the alert of a flashed message and the
-breadcrumb of the trail. A product whose pages draw the others registers
-their rules between AdminKit and the skin (order 1 to 9).
+`feather` icons (`window.feather`). Being their provider, it is the one
+feature the toolchain lets bundle them; a product that has the shell
+provides nothing itself (`"splent": {"provides": {}}` in its
+`package.json`). Nothing loads from another site.
 
 `assets/css/legacy-features.css` holds rules features still take from the
 shell (skeletons, the identifier pill, explore's filters, the monolith's
