@@ -74,14 +74,11 @@
        Light unless the reader chose another, as on uvlhub.io. #}
     <script nonce="{{ csp_nonce() }}">try{var m=localStorage.getItem('hub-theme');if(m==='system'){m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-bs-theme',m==='dark'?'dark':'light')}catch(e){}</script>
 
-    {# The brand: theme's tokens, and the r, g, b of its two colours, which
-       the skin reads for what Bootstrap draws translucent. Never theme's
-       font_url: the shell serves Inter itself. #}
-    <style nonce="{{ csp_nonce() }}" id="brand-tokens">{{ theme_tokens_css | safe }}
-:root {
-  --hub-brand-primary-rgb: {{ hub_shell.rgb(theme_tokens.primary) }};
-  --hub-brand-accent-rgb: {{ hub_shell.rgb(theme_tokens.accent) }};
-}</style>
+    {# The brand the skin reads, from theme's tokens: the primary, its
+       label, the accent, the font and the radius, as --hub-brand-*, and the
+       r, g, b of the two colours for what Bootstrap draws translucent.
+       Never theme's font_url: the shell serves Inter itself. #}
+    <style nonce="{{ csp_nonce() }}" id="hub-brand">{{ hub_shell.brand_css(theme_tokens) }}</style>
 
     {#- The shell's stylesheets come first (AdminKit's build of Bootstrap at
         order 0, the skin at 10), then the features' (100) and a product's

@@ -31,6 +31,40 @@ def test_a_colour_written_otherwise_gives_nothing(colour):
     assert shell.rgb(colour) == ""
 
 
+def test_the_brand_the_skin_reads():
+    css = shell.brand_css(
+        {
+            "primary": "#1b84ff",
+            "primary_contrast": "#ffffff",
+            "accent": "#287fb9",
+            "font_body": "'Inter', system-ui, sans-serif",
+            "radius": ".475rem",
+            "text": "#071437",
+            "font_url": "https://fonts.example.org/inter.css",
+        }
+    )
+
+    assert css == (
+        ":root {\n"
+        "  --hub-brand-primary: #1b84ff;\n"
+        "  --hub-brand-primary-contrast: #ffffff;\n"
+        "  --hub-brand-accent: #287fb9;\n"
+        "  --hub-brand-font-body: 'Inter', system-ui, sans-serif;\n"
+        "  --hub-brand-radius: .475rem;\n"
+        "  --hub-brand-primary-rgb: 27, 132, 255;\n"
+        "  --hub-brand-accent-rgb: 40, 127, 185;\n"
+        "}"
+    )
+
+
+def test_a_token_cannot_end_the_block():
+    """A value typed in the Appearance editor stays one declaration."""
+    css = shell.brand_css({"primary": "red;} body { display: none"})
+
+    assert "--hub-brand-primary: red body  display: none;" in css
+    assert css.count("{") == 1 and css.count("}") == 1
+
+
 def test_a_repository_on_github():
     source = shell.repository("https://github.com/diverso-lab/uvlhub/")
 

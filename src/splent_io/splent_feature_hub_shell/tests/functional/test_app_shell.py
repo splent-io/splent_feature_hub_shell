@@ -66,18 +66,31 @@ def test_the_shell_loads_adminkit_its_skin_and_its_script(test_app):
     assert not [url for url in stylesheets + scripts if "//" in url]
 
 
-def test_the_brand_is_themes(test_app):
-    """theme's tokens, and the r, g, b of its two colours, which the skin
-    reads for what Bootstrap draws translucent."""
+def test_the_brand_is_themes(test_app, params):
+    """theme's primary, its label, its accent, the font and the radius, as
+    the shell's own variables, with the r, g, b of the two colours, which
+    the skin reads for what Bootstrap draws translucent."""
+    params(THEME_TOKENS={"primary": "#0f8b8d", "accent": "#0b6e70"})
+
+    html = _render(test_app)
+
+    brand = html.split('id="hub-brand">', 1)[1].split("</style>", 1)[0]
+    assert "--hub-brand-primary: #0f8b8d;" in brand
+    assert "--hub-brand-primary-rgb: 15, 139, 141;" in brand
+    assert "--hub-brand-accent-rgb: 11, 110, 112;" in brand
+    assert "--hub-brand-font-body:" in brand
+    # Not theme's whole block: a feature's stylesheet that reads --brand-*
+    # keeps its own fallbacks in the app shell.
+    assert "--brand-" not in brand.replace("--hub-brand-", "")
+
+
+def test_the_shell_never_links_themes_web_font(test_app):
+    """theme's font_url points at Google Fonts by default; the shell serves
+    Inter itself."""
     with test_app.test_request_context("/"):
         tokens = render_template_string("{{ theme_tokens | tojson }}")
     html = _render(test_app)
 
-    assert "--brand-primary:" in html
-    assert re.search(r"--hub-brand-primary-rgb: \d+, \d+, \d+;", html)
-    assert re.search(r"--hub-brand-accent-rgb: \d+, \d+, \d+;", html)
-    # theme's font_url points at Google Fonts by default; the shell serves
-    # Inter itself and never links it.
     assert "fonts.googleapis.com" in tokens
     assert "fonts.googleapis.com" not in html
 

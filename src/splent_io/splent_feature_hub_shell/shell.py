@@ -31,6 +31,12 @@ FORGES = {
 }
 OTHER_FORGE = (None, "code", "/releases/tag/{tag}")
 
+#: theme's tokens the skin draws the brand with, written into the page as
+#: --hub-brand-<name> (font_body as --hub-brand-font-body).
+BRAND_TOKENS = ("primary", "primary_contrast", "accent", "font_body", "radius")
+# What would let a token's value end its declaration or the block.
+_UNSAFE = re.compile(r"[;{}<>]")
+
 _HEX = re.compile(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})")
 _RGB = re.compile(
     r"rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})\s*(?:[,/][^)]*)?\)"
@@ -67,6 +73,26 @@ def rgb(colour) -> str:
     if found and all(int(part) <= 255 for part in found.groups()):
         return ", ".join(found.groups())
     return ""
+
+
+def brand_css(tokens) -> Markup:
+    """The ``:root`` block of the brand the skin reads: the tokens of
+    :data:`BRAND_TOKENS`, as ``--hub-brand-<name>``, and the r, g, b of the
+    primary and the accent.
+
+    Only these, and not theme's whole block: a feature's stylesheet that
+    reads theme's --brand-* keeps, in the app shell, the fallbacks it was
+    written with there.
+    """
+    tokens = tokens or {}
+    lines = []
+    for name in BRAND_TOKENS:
+        value = _UNSAFE.sub("", str(tokens.get(name) or "")).strip()
+        if value:
+            lines.append(f"  --hub-brand-{name.replace('_', '-')}: {value};")
+    for name in ("primary", "accent"):
+        lines.append(f"  --hub-brand-{name}-rgb: {rgb(tokens.get(name))};")
+    return Markup(":root {\n" + "\n".join(lines) + "\n}")
 
 
 def repository(url: str, gettext=_untranslated):

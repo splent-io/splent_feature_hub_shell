@@ -10,8 +10,8 @@
  *
  * The brand is the product's, from theme's tokens (THEME_TOKENS and the
  * Appearance editor), which the shell writes into the page before this
- * file: the primary colour, the accent (the links), the label on the
- * primary, the font and the radius. Every tone of the primary the shell
+ * file as --hub-brand-*: the primary colour, the accent (the links), the
+ * label on the primary, the font and the radius. Every tone of the primary the shell
  * draws (active, light, the sidebar's current entry) is mixed from it, so
  * a hub that names one colour gets a coherent set. A product that needs
  * other tones, or another sidebar, registers a stylesheet of its own over
@@ -69,7 +69,7 @@
     /* Type. The root is 13px, 12px under 992px; everything in rem follows. */
     --hub-root-font-size: 13px;
     --hub-root-font-size-mobile: 12px;
-    --hub-font-sans: var(--brand-font-body);
+    --hub-font-sans: var(--hub-brand-font-body);
     --hub-font-mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     --hub-body-font-size: 1rem;
     --hub-body-line-height: 1.5;
@@ -102,14 +102,14 @@
     --hub-border-color: var(--hub-gray-200);
 
     /* The brand: theme's primary, the buttons', and its accent, the links'.
-       The shell writes their r, g, b (--hub-brand-*-rgb) beside theme's
-       tokens, for the colours Bootstrap draws translucent. */
-    --hub-primary: var(--brand-primary);
+       The shell writes them, and their r, g, b, as --hub-brand-* (shell.py),
+       for the colours Bootstrap draws translucent too. */
+    --hub-primary: var(--hub-brand-primary);
     --hub-primary-rgb: var(--hub-brand-primary-rgb);
     --hub-primary-active: color-mix(in srgb, var(--hub-primary), #000 10%);
     --hub-primary-light: color-mix(in srgb, var(--hub-primary) 10%, var(--hub-surface));
     --hub-primary-tint: color-mix(in srgb, var(--hub-primary), #fff 20%);
-    --hub-link: var(--brand-accent);
+    --hub-link: var(--hub-brand-accent);
     --hub-link-rgb: var(--hub-brand-accent-rgb);
 
     /* The other colours: base, active, light. */
@@ -140,7 +140,7 @@
     --hub-light-active: var(--hub-gray-200);
 
     /* Shapes. */
-    --hub-radius: var(--brand-radius);
+    --hub-radius: var(--hub-brand-radius);
     --hub-radius-sm: calc(var(--hub-radius) - .05rem);
     --hub-radius-lg: calc(var(--hub-radius) + .15rem);
     --hub-shadow-card: 0 3px 4px 0 rgba(0, 0, 0, .03);
@@ -161,7 +161,7 @@
 
     /* The label on a filled colour, and the text of a light alert. Dark on
        the warning and success fills, where white does not read. */
-    --hub-primary-inverse: var(--brand-primary-contrast);
+    --hub-primary-inverse: var(--hub-brand-primary-contrast);
     --hub-success-inverse: var(--hub-gray-900);
     --hub-info-inverse: #fff;
     --hub-warning-inverse: var(--hub-gray-900);

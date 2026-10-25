@@ -111,8 +111,10 @@ The skin (`assets/css/hub_shell.css`) writes the look as `--hub-*` tokens and
 styles Bootstrap's components and the frame with them, so the features, which
 draw plain Bootstrap, take the hub's look without knowing it. The brand comes
 from theme's tokens (`THEME_TOKENS`, then the Appearance editor), which the
-layout writes into the page before the skin, with the r, g, b of the two
-colours:
+layout writes into the page before the skin as `--hub-brand-*`, with the r,
+g, b of the two colours. Only these, not theme's whole `--brand-*` block, so
+a feature's stylesheet that reads theme's variables keeps, in the app shell,
+the fallbacks it was written with:
 
 | Theme token | Shell token | Used for |
 |---|---|---|

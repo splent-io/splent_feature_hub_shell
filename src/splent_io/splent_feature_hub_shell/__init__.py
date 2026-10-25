@@ -75,7 +75,7 @@ def inject_context_vars(app):
             "footer_credits": localized(param("hub_shell", "HUB_SHELL_FOOTER_CREDITS")),
             "repository": source,
             "release": shell.release(get_app_version(), source, gettext=gettext),
-            "rgb": shell.rgb,
+            "brand_css": shell.brand_css,
             "slot_beyond_menus": shell.slot_beyond_menus,
         }
     }
