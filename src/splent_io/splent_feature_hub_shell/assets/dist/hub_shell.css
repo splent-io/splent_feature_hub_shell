@@ -1,0 +1,2918 @@
+/* The hub shell's skin over AdminKit 3.3.0 (Bootstrap 5.2), which the shell
+ * takes from npm (@adminkit/core) and serves before this file.
+ *
+ * It draws the look every hub of the line shares, the one uvlhub.io has:
+ * Inter, a dark sidebar that folds to a rail, a white header, cards with a
+ * hairline and a soft shadow, flat buttons. Its values were measured on
+ * uvlhub.io, the line's first hub (where a comment says "as on uvlhub.io",
+ * that is where the value comes from), and are written once, as the
+ * --hub-* tokens below.
+ *
+ * The brand is the product's, from theme's tokens (THEME_TOKENS and the
+ * Appearance editor), which the shell writes into the page before this
+ * file as --hub-brand-*: the primary colour, the accent (the links), the
+ * label on the primary, the font and the radius. Every tone of the primary the shell
+ * draws (active, light, the sidebar's current entry) is mixed from it, so
+ * a hub that names one colour gets a coherent set. A product that needs
+ * other tones, or another sidebar, registers a stylesheet of its own over
+ * these tokens, at order 200, as a skin does.
+ *
+ * The skin styles Bootstrap's generic components (card, btn, badge, form,
+ * table, dropdown, modal, nav, breadcrumb, tooltip...) and the shell's frame
+ * (hub_shell/app.html), so the features, which draw plain Bootstrap, take
+ * the hub's look without knowing it. Nothing here names a feature.
+ *
+ * Sections: fonts · tokens · Bootstrap's variables · base · shell (sidebar,
+ * header, toolbar, content, footer, rail, drawer) · components · pages.
+ */
+
+/* ── Fonts ─────────────────────────────────────────────────────────────────
+   Inter 4.1 (rsms/inter, SIL Open Font License 1.1), from npm (inter-ui),
+   which the toolchain copies beside this file: the four weights the shell
+   draws. */
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(assets/Inter-Regular.85c128721035823e5405.woff2) format("woff2");
+}
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url(assets/Inter-Medium.da6143a97b8ed2ae857b.woff2) format("woff2");
+}
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url(assets/Inter-SemiBold.594041393209f0003754.woff2) format("woff2");
+}
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(assets/Inter-Bold.54851dc3f5ada849af04.woff2) format("woff2");
+}
+
+/* ── Tokens ────────────────────────────────────────────────────────────── */
+
+:root {
+    /* Type. The root is 13px, 12px under 992px; everything in rem follows. */
+    --hub-root-font-size: 13px;
+    --hub-root-font-size-mobile: 12px;
+    --hub-font-sans: var(--hub-brand-font-body);
+    --hub-font-mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --hub-body-font-size: 1rem;
+    --hub-body-line-height: 1.5;
+    --hub-fw-normal: 400;
+    --hub-fw-medium: 500;
+    --hub-fw-semibold: 600;
+    --hub-fw-bold: 700;
+    --hub-heading-weight: 600;
+    --hub-heading-line-height: 1.2;
+
+    /* Greys. */
+    --hub-gray-100: #f9f9f9;
+    --hub-gray-200: #f1f1f4;
+    --hub-gray-300: #dbdfe9;
+    --hub-gray-400: #c4cada;
+    --hub-gray-500: #99a1b7;
+    --hub-gray-600: #78829d;
+    --hub-gray-700: #4b5675;
+    --hub-gray-800: #252f4a;
+    --hub-gray-900: #071437;
+
+    /* Surfaces and text. */
+    --hub-body-color: var(--hub-gray-900);
+    --hub-body-color-rgb: 7, 20, 55;
+    --hub-body-bg: var(--hub-gray-100);
+    --hub-body-bg-rgb: 249, 249, 249;
+    --hub-surface: #fff;
+    --hub-heading-color: var(--hub-gray-900);
+    --hub-text-muted: var(--hub-gray-500);
+    --hub-border-color: var(--hub-gray-200);
+
+    /* The brand: theme's primary, the buttons', and its accent, the links'.
+       The shell writes them, and their r, g, b, as --hub-brand-* (shell.py),
+       for the colours Bootstrap draws translucent too. */
+    --hub-primary: var(--hub-brand-primary);
+    --hub-primary-rgb: var(--hub-brand-primary-rgb);
+    --hub-primary-active: color-mix(in srgb, var(--hub-primary), #000 10%);
+    --hub-primary-light: color-mix(in srgb, var(--hub-primary) 10%, var(--hub-surface));
+    --hub-primary-tint: color-mix(in srgb, var(--hub-primary), #fff 20%);
+    --hub-link: var(--hub-brand-accent);
+    --hub-link-rgb: var(--hub-brand-accent-rgb);
+
+    /* The other colours: base, active, light. */
+    --hub-success: #17c653;
+    --hub-success-rgb: 23, 198, 83;
+    --hub-success-active: #04b440;
+    --hub-success-light: #dfffea;
+    --hub-info: #7239ea;
+    --hub-info-rgb: 114, 57, 234;
+    --hub-info-active: #5014d0;
+    --hub-info-light: #f8f5ff;
+    --hub-warning: #f6c000;
+    --hub-warning-rgb: 246, 192, 0;
+    --hub-warning-active: #dead00;
+    --hub-warning-light: #fff8dd;
+    --hub-danger: #f8285a;
+    --hub-danger-rgb: 248, 40, 90;
+    --hub-danger-active: #d81a48;
+    --hub-danger-light: #ffeef3;
+    --hub-dark: #1e2129;
+    --hub-dark-rgb: 30, 33, 41;
+    --hub-dark-active: #111318;
+    --hub-secondary: var(--hub-gray-200);
+    --hub-secondary-active: var(--hub-gray-400);
+    --hub-secondary-text: var(--hub-gray-800);
+    --hub-light: var(--hub-gray-100);
+    --hub-light-rgb: 249, 249, 249;
+    --hub-light-active: var(--hub-gray-200);
+
+    /* Shapes. */
+    --hub-radius: var(--hub-brand-radius);
+    --hub-radius-sm: calc(var(--hub-radius) - .05rem);
+    --hub-radius-lg: calc(var(--hub-radius) + .15rem);
+    --hub-shadow-card: 0 3px 4px 0 rgba(0, 0, 0, .03);
+    --hub-shadow-sm: 0 .1rem 1rem .25rem rgba(0, 0, 0, .05);
+    --hub-shadow-header: 0 10px 30px 0 rgba(82, 63, 105, .05);
+    --hub-shadow-dropdown: 0 0 50px 0 rgba(82, 63, 105, .15);
+    --hub-shadow-modal: 0 .5rem 1rem rgba(0, 0, 0, .1);
+    --hub-shadow-tooltip: 0 0 30px 0 rgba(0, 0, 0, .15);
+    --hub-transition: .15s ease;
+
+    /* Focus, for the keyboard (uvlhub.io draws none): a ring on the light
+       surfaces, a lighter one on the dark sidebar. */
+    --hub-focus-color: rgba(var(--hub-primary-rgb), .5);
+    --hub-focus-width: 2px;
+    --hub-focus-ring: 0 0 0 .2rem rgba(var(--hub-primary-rgb), .25);
+    --hub-focus-input-border-color: var(--hub-primary);
+    --hub-sidebar-focus-color: var(--hub-primary-tint);
+
+    /* The label on a filled colour, and the text of a light alert. Dark on
+       the warning and success fills, where white does not read. */
+    --hub-primary-inverse: var(--hub-brand-primary-contrast);
+    --hub-success-inverse: var(--hub-gray-900);
+    --hub-info-inverse: #fff;
+    --hub-warning-inverse: var(--hub-gray-900);
+    --hub-danger-inverse: #fff;
+    --hub-dark-inverse: #fff;
+    --hub-success-text: #067a2f;
+    --hub-warning-text: #7a5e00;
+
+    /* The sidebar. */
+    --hub-sidebar-width: 265px;
+    --hub-sidebar-width-minimized: 75px;
+    --hub-sidebar-drawer-width: 225px;
+    --hub-sidebar-bg: #202b46;
+    --hub-sidebar-logo-border: 1px dashed #33446c;
+    --hub-sidebar-logo-img-height: 40px;
+    --hub-sidebar-toggle-bg: #323c55;
+    --hub-sidebar-toggle-color: #c4cada;
+    --hub-sidebar-toggle-active-color: var(--hub-primary-tint);
+    --hub-sidebar-toggle-back-opacity: .3;
+    --hub-sidebar-link-color: #8d98af;
+    --hub-sidebar-link-hover-color: #fff;
+    --hub-sidebar-link-active-bg: var(--hub-primary-tint);
+    --hub-sidebar-link-active-color: #fff;
+    --hub-sidebar-icon-color: #c5c5d8;
+    --hub-sidebar-icon-size: 1.5rem;
+    --hub-sidebar-heading-color: #646477;
+    --hub-sidebar-version-bg: rgba(63, 66, 84, .35);
+    --hub-sidebar-version-color: #b5b5c3;
+    --hub-sidebar-drawer-shadow: 0 1px 9px -3px rgba(0, 0, 0, .05);
+    --hub-drawer-overlay: rgba(0, 0, 0, .2);
+    --hub-icon-duotone-opacity: .5;
+
+    /* The header, the title band, the content and the footer. */
+    --hub-header-height: 70px;
+    --hub-header-height-mobile: 60px;
+    --hub-header-bg: #fff;
+    --hub-header-icon-color: var(--hub-gray-500);
+    --hub-header-icon-size: 1.75rem;
+    --hub-header-icon-size-mobile: 1.5rem;
+    --hub-header-control-size: 40px;
+    --hub-header-control-size-mobile: 35px;
+    --hub-header-drawer-width: 225px;
+    --hub-header-btn-color: var(--hub-gray-900);
+    --hub-header-pill-bg: var(--hub-gray-100);
+    --hub-header-pill-hover-bg: var(--hub-gray-200);
+    --hub-header-pill-color: var(--hub-gray-800);
+    --hub-content-gutter: 30px;
+    --hub-content-gutter-mobile: 20px;
+    --hub-toolbar-padding-y: 1.5rem;
+    --hub-toolbar-padding-y-mobile: .75rem;
+    --hub-page-title-size: 1.35rem;
+    --hub-footer-height: 60px;
+    --hub-footer-bg: #fff;
+    --hub-footer-link-color: var(--hub-gray-600);
+
+    /* Components. */
+    --hub-card-padding-y: 2rem;
+    --hub-card-padding-x: 2.25rem;
+    --hub-card-header-height: 70px;
+    --hub-grid-gutter: 1.5rem;
+    --hub-card-gap: 1.25rem;
+    --hub-card-title-size: 1.275rem;
+    --hub-btn-padding-y: calc(.775rem + 1px);
+    --hub-btn-padding-x: calc(1.5rem + 1px);
+    --hub-btn-font-size: 1.1rem;
+    --hub-btn-sm-padding-y: calc(.55rem + 1px);
+    --hub-btn-sm-padding-x: calc(1rem + 1px);
+    --hub-btn-sm-font-size: .95rem;
+    --hub-btn-lg-padding-y: calc(.825rem + 1px);
+    --hub-btn-lg-padding-x: calc(1.75rem + 1px);
+    --hub-btn-lg-font-size: 1.15rem;
+    --hub-btn-icon-size: 24px;
+    --hub-btn-sm-icon-size: 1.25em;
+    --hub-input-padding-y: .775rem;
+    --hub-input-padding-x: 1rem;
+    --hub-input-font-size: 1.1rem;
+    --hub-input-color: var(--hub-gray-700);
+    --hub-input-border-color: var(--hub-gray-300);
+    --hub-input-focus-border-color: var(--hub-gray-400);
+    --hub-check-size: 1.75rem;
+    --hub-doi-label-bg: #18181b;
+    /* The identifier pill's value: the brand's accent, deepening to the left. */
+    --hub-doi-value-bg: linear-gradient(90deg, color-mix(in srgb, var(--hub-link), #000 12%) 0%, var(--hub-link) 100%);
+    --hub-dropdown-bg: var(--hub-surface);
+    --hub-card-border-color: var(--hub-border-color);
+}
+
+@media (max-width: 991.98px) {
+    :root {
+        --hub-content-gutter: var(--hub-content-gutter-mobile);
+        --hub-toolbar-padding-y: var(--hub-toolbar-padding-y-mobile);
+        --hub-header-height: var(--hub-header-height-mobile);
+        --hub-header-icon-size: var(--hub-header-icon-size-mobile);
+        --hub-header-control-size: var(--hub-header-control-size-mobile);
+    }
+}
+
+/* The dark mode, chosen from the header's Mode menu (scripts.js writes
+   data-bs-theme on <html>, as Bootstrap 5.3 does; 5.2 has no modes of its
+   own). uvlhub.io's dark values: the greys turn round, the surfaces darken
+   and the colours take their dark shades. The brand stays the product's:
+   its tones are mixed with the dark surface. Everything the skin draws
+   reads these tokens, so this block is the whole of it. */
+:root[data-bs-theme="dark"] {
+    color-scheme: dark;
+
+    --hub-gray-100: #1b1c22;
+    --hub-gray-200: #26272f;
+    --hub-gray-300: #363843;
+    --hub-gray-400: #464852;
+    --hub-gray-500: #636674;
+    --hub-gray-600: #808290;
+    --hub-gray-700: #9a9cae;
+    --hub-gray-800: #b5b7c8;
+    --hub-gray-900: #f5f5f5;
+
+    --hub-body-color-rgb: 245, 245, 245;
+    --hub-body-bg: #0f1014;
+    --hub-body-bg-rgb: 15, 16, 20;
+    --hub-surface: #15171c;
+    --hub-card-border-color: #1e2027;
+    --hub-dropdown-bg: #1c1d22;
+
+    --hub-success: #00a261;
+    --hub-success-rgb: 0, 162, 97;
+    --hub-success-active: #01bf73;
+    --hub-success-light: #1f212a;
+    --hub-info: #883fff;
+    --hub-info-rgb: 136, 63, 255;
+    --hub-info-active: #9e63ff;
+    --hub-info-light: #272134;
+    --hub-warning: #c59a00;
+    --hub-warning-rgb: 197, 154, 0;
+    --hub-warning-active: #d9aa00;
+    --hub-warning-light: #242320;
+    --hub-danger: #e42855;
+    --hub-danger-rgb: 228, 40, 85;
+    --hub-danger-active: #ff3767;
+    --hub-danger-light: #302024;
+    --hub-dark: #272a34;
+    --hub-dark-rgb: 39, 42, 52;
+    --hub-dark-active: #2d2f39;
+    --hub-secondary: #363843;
+    --hub-secondary-active: #464852;
+    --hub-secondary-text: #fff;
+    --hub-light-rgb: 27, 28, 34;
+    --hub-light-active: #1f212a;
+    --hub-success-text: var(--hub-success-active);
+    --hub-warning-text: var(--hub-warning-active);
+
+    --hub-shadow-card: none;
+    --hub-shadow-header: none;
+    --hub-shadow-dropdown: 0 0 30px rgba(0, 0, 0, .3);
+    --hub-shadow-tooltip: 0 0 30px rgba(0, 0, 0, .15);
+    --hub-header-bg: #15171c;
+    --hub-footer-bg: #15171c;
+    --hub-sidebar-bg: #15171c;
+    --hub-sidebar-logo-border: 1px dashed #26272f;
+    --hub-sidebar-toggle-bg: #26272f;
+    --hub-header-pill-bg: #363843;
+    --hub-header-pill-hover-bg: #464852;
+    --hub-header-pill-color: #fff;
+    --hub-doi-label-bg: #26272f;
+}
+
+/* What Bootstrap 5.2 and AdminKit write in light colours outright. */
+[data-bs-theme="dark"] .bg-white {
+    background-color: var(--hub-surface) !important;
+}
+
+[data-bs-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* ── Bootstrap's variables, fed from the tokens ───────────────────────── */
+
+:root {
+    --bs-font-sans-serif: var(--hub-font-sans);
+    --bs-font-monospace: var(--hub-font-mono);
+    --bs-body-font-family: var(--hub-font-sans);
+    --bs-body-font-size: var(--hub-body-font-size);
+    --bs-body-font-weight: var(--hub-fw-normal);
+    --bs-body-line-height: var(--hub-body-line-height);
+    --bs-body-color: var(--hub-body-color);
+    --bs-body-color-rgb: var(--hub-body-color-rgb);
+    --bs-body-bg: var(--hub-body-bg);
+    --bs-body-bg-rgb: var(--hub-body-bg-rgb);
+
+    --bs-primary: var(--hub-primary);
+    --bs-primary-rgb: var(--hub-primary-rgb);
+    --bs-success: var(--hub-success);
+    --bs-success-rgb: var(--hub-success-rgb);
+    --bs-info: var(--hub-info);
+    --bs-info-rgb: var(--hub-info-rgb);
+    --bs-warning: var(--hub-warning);
+    --bs-warning-rgb: var(--hub-warning-rgb);
+    --bs-danger: var(--hub-danger);
+    --bs-danger-rgb: var(--hub-danger-rgb);
+    --bs-light: var(--hub-light);
+    --bs-light-rgb: var(--hub-light-rgb);
+    --bs-dark: var(--hub-dark);
+    --bs-dark-rgb: var(--hub-dark-rgb);
+
+    --bs-gray-100: var(--hub-gray-100);
+    --bs-gray-200: var(--hub-gray-200);
+    --bs-gray-300: var(--hub-gray-300);
+    --bs-gray-400: var(--hub-gray-400);
+    --bs-gray-500: var(--hub-gray-500);
+    --bs-gray-600: var(--hub-gray-600);
+    --bs-gray-700: var(--hub-gray-700);
+    --bs-gray-800: var(--hub-gray-800);
+    --bs-gray-900: var(--hub-gray-900);
+
+    --bs-link-color: var(--hub-link);
+    --bs-link-hover-color: var(--hub-link);
+    --bs-border-color: var(--hub-border-color);
+    --bs-border-color-translucent: var(--hub-border-color);
+    --bs-border-radius: var(--hub-radius);
+    --bs-border-radius-sm: var(--hub-radius-sm);
+    --bs-border-radius-lg: var(--hub-radius-lg);
+    --bs-box-shadow-sm: var(--hub-shadow-sm);
+}
+
+/* ── Base ──────────────────────────────────────────────────────────────── */
+
+html {
+    font-size: var(--hub-root-font-size);
+}
+
+@media (max-width: 991.98px) {
+    html {
+        font-size: var(--hub-root-font-size-mobile);
+    }
+}
+
+body {
+    background-color: var(--hub-body-bg);
+    color: var(--hub-body-color);
+    font-family: var(--hub-font-sans);
+    font-size: var(--hub-body-font-size);
+    line-height: var(--hub-body-line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+    color: var(--hub-link);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--hub-link);
+    text-decoration: none;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    color: var(--hub-heading-color);
+    font-weight: var(--hub-heading-weight);
+    line-height: var(--hub-heading-line-height);
+}
+
+h1, .h1 { font-size: 1.75rem; }
+h2, .h2 { font-size: 1.5rem; }
+h3, .h3 { font-size: 1.35rem; }
+h4, .h4 { font-size: 1.25rem; }
+h5, .h5 { font-size: 1.15rem; }
+h6, .h6 { font-size: 1.075rem; }
+
+/* Bootstrap's size utilities, in uvlhub.io's scale. */
+.fs-1 { font-size: 1.75rem !important; }
+.fs-2 { font-size: 1.5rem !important; }
+.fs-3 { font-size: 1.35rem !important; }
+.fs-4 { font-size: 1.25rem !important; }
+.fs-5 { font-size: 1.15rem !important; }
+.fs-6 { font-size: 1.075rem !important; }
+
+/* The large sizes grow with the screen below 1200px, as uvlhub.io's do. */
+@media (max-width: 1199.98px) {
+    h1, .h1 { font-size: calc(1.3rem + .6vw); }
+    h2, .h2 { font-size: calc(1.275rem + .3vw); }
+    h3, .h3 { font-size: calc(1.26rem + .12vw); }
+    .fs-1 { font-size: calc(1.3rem + .6vw) !important; }
+    .fs-2 { font-size: calc(1.275rem + .3vw) !important; }
+    .fs-3 { font-size: calc(1.26rem + .12vw) !important; }
+}
+
+/* Its weights are a step lighter than Bootstrap's: the features that came
+   from it write fw-semibold for its 500 and fw-bold for its 600. */
+.fw-normal { font-weight: var(--hub-fw-normal) !important; }
+.fw-semibold { font-weight: var(--hub-fw-medium) !important; }
+.fw-bold { font-weight: var(--hub-fw-semibold) !important; }
+.fw-bolder { font-weight: var(--hub-fw-bold) !important; }
+
+b, strong { font-weight: var(--hub-fw-bold); }
+
+.text-muted { color: var(--hub-text-muted) !important; }
+.text-dark { color: var(--hub-gray-900) !important; }
+.text-body { color: var(--hub-body-color) !important; }
+.text-primary { color: var(--hub-primary) !important; }
+.link-primary { color: var(--hub-primary) !important; }
+.link-primary:hover, .link-primary:focus { color: var(--hub-primary-active) !important; }
+/* AdminKit writes its own colours into the text-bg-* utilities. */
+.text-bg-primary { background-color: rgba(var(--hub-primary-rgb), var(--bs-bg-opacity, 1)) !important; color: var(--hub-primary-inverse) !important; }
+.text-bg-secondary { background-color: var(--hub-secondary) !important; color: var(--hub-gray-900) !important; }
+.text-bg-success { background-color: rgba(var(--hub-success-rgb), var(--bs-bg-opacity, 1)) !important; color: var(--hub-success-inverse) !important; }
+.text-bg-info { background-color: rgba(var(--hub-info-rgb), var(--bs-bg-opacity, 1)) !important; color: var(--hub-info-inverse) !important; }
+.text-bg-warning { background-color: rgba(var(--hub-warning-rgb), var(--bs-bg-opacity, 1)) !important; color: var(--hub-warning-inverse) !important; }
+.text-bg-danger { background-color: rgba(var(--hub-danger-rgb), var(--bs-bg-opacity, 1)) !important; color: var(--hub-danger-inverse) !important; }
+.text-bg-light { background-color: var(--hub-light) !important; color: var(--hub-gray-800) !important; }
+.text-bg-dark { background-color: rgba(var(--hub-dark-rgb), var(--bs-bg-opacity, 1)) !important; color: var(--hub-dark-inverse) !important; }
+
+.lead { font-size: 1.15rem; font-weight: var(--hub-fw-normal); }
+
+code, kbd, pre, samp { font-family: var(--hub-font-mono); }
+code { color: var(--hub-info); }
+
+hr {
+    border-color: var(--hub-border-color);
+    opacity: 1;
+}
+
+.border, .border-top, .border-end, .border-bottom, .border-start {
+    border-color: var(--hub-border-color) !important;
+}
+
+.shadow-sm { box-shadow: var(--hub-shadow-sm) !important; }
+
+/* A focus ring of its own, for the keyboard only (uvlhub.io draws none). */
+:focus-visible {
+    outline: var(--hub-focus-width) solid var(--hub-focus-color);
+    outline-offset: 2px;
+}
+
+/* The link that skips the menus, shown when the keyboard reaches it. */
+.hub-skip-link:focus {
+    position: fixed !important;
+    top: .75rem;
+    left: .75rem;
+    z-index: 1100;
+    padding: .65rem 1.25rem;
+    border-radius: var(--hub-radius);
+    background-color: var(--hub-surface);
+    box-shadow: var(--hub-shadow-dropdown);
+    color: var(--hub-primary);
+    font-weight: var(--hub-fw-semibold);
+}
+
+/* ── Shell: the frame ──────────────────────────────────────────────────── */
+
+.hub-app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.hub-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 100vh;
+    margin-left: var(--hub-sidebar-width);
+    transition: margin-left .3s ease;
+}
+
+/* ── Shell: the sidebar ────────────────────────────────────────────────── */
+
+.hub-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 105;
+    display: flex;
+    flex-direction: column;
+    width: var(--hub-sidebar-width);
+    background-color: var(--hub-sidebar-bg);
+    overflow: hidden;
+    transition: width .3s ease, transform .3s ease, box-shadow .3s ease;
+}
+
+.hub-sidebar-brand {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--hub-header-height);
+    padding: 0 1.5rem;
+    border-bottom: var(--hub-sidebar-logo-border);
+}
+
+.hub-sidebar-logo,
+.hub-sidebar-logo:hover {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    color: #fff;
+}
+
+.hub-sidebar-logo img {
+    height: var(--hub-sidebar-logo-img-height);
+    width: auto;
+    max-width: 100%;
+}
+
+/* The site's name, for a hub without a logo. */
+.hub-sidebar-name {
+    overflow: hidden;
+    font-size: 1.5rem;
+    font-weight: var(--hub-fw-semibold);
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hub-sidebar-toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--hub-radius-sm);
+    background-color: var(--hub-sidebar-toggle-bg);
+    color: var(--hub-sidebar-toggle-color);
+    cursor: pointer;
+    transition: color var(--hub-transition);
+}
+
+.hub-sidebar-toggle:hover {
+    color: var(--hub-sidebar-toggle-active-color);
+}
+
+.hub-sidebar-toggle svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    transition: transform .3s ease;
+}
+
+.hub-sidebar-toggle .hub-sidebar-toggle-back {
+    opacity: var(--hub-sidebar-toggle-back-opacity);
+}
+
+.hub-sidebar-menu {
+    flex: 1 1 auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 1.25rem .75rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, .12) transparent;
+}
+
+.hub-sidebar .sidebar-nav {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Each entry, and each heading, a hair in from the left, as uvlhub.io's
+   menu indents them. */
+.hub-sidebar .sidebar-item {
+    margin-left: .115rem;
+    padding: .15rem 0;
+}
+
+.hub-sidebar .sidebar-link,
+.hub-sidebar a.sidebar-link {
+    display: flex;
+    align-items: center;
+    padding: .65rem 1rem;
+    border: 0;
+    border-radius: var(--hub-radius);
+    background: transparent;
+    color: var(--hub-sidebar-link-color);
+    font-size: 1rem;
+    font-weight: var(--hub-fw-medium);
+    line-height: 1.5;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color var(--hub-transition), background-color var(--hub-transition);
+}
+
+/* The icon in a box of its own, whether the registry's (Phosphor) or a
+   slot's (feather, drawn by app.js). */
+.hub-sidebar .sidebar-link > .hub-icon,
+.hub-sidebar .sidebar-link > svg,
+.hub-sidebar .sidebar-link > i {
+    flex: 0 0 auto;
+    width: var(--hub-sidebar-icon-size);
+    height: var(--hub-sidebar-icon-size);
+    margin: 0 calc(.5rem + (2rem - var(--hub-sidebar-icon-size))) 0 0;
+    color: var(--hub-sidebar-icon-color);
+    transition: color var(--hub-transition);
+}
+
+.hub-sidebar .sidebar-link > svg.feather {
+    stroke-width: 1.75;
+}
+
+.hub-sidebar .sidebar-link > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity .3s ease;
+}
+
+.hub-sidebar .sidebar-link .sidebar-badge {
+    position: static;
+    margin-left: auto;
+    background-color: var(--hub-sidebar-link-active-bg);
+    color: #fff;
+}
+
+.hub-sidebar .sidebar-link:hover,
+.hub-sidebar .sidebar-link:focus-visible,
+.hub-sidebar .sidebar-link:hover > .hub-icon,
+.hub-sidebar .sidebar-link:hover > svg {
+    background: transparent;
+    color: var(--hub-sidebar-link-hover-color);
+}
+
+/* AdminKit takes the outline off the sidebar's links and logo on focus:
+   the keyboard gets its ring back, in the lighter blue the dark sidebar
+   needs. */
+.hub-sidebar .sidebar-link:focus-visible,
+.hub-sidebar .hub-sidebar-logo:focus-visible,
+.hub-sidebar .hub-sidebar-toggle:focus-visible,
+.hub-sidebar .hub-sidebar-version:focus-visible {
+    outline: var(--hub-focus-width) solid var(--hub-sidebar-focus-color);
+    outline-offset: -2px;
+}
+
+.hub-sidebar .sidebar-item.active > .sidebar-link,
+.hub-sidebar .sidebar-item.active > .sidebar-link:hover,
+.hub-sidebar .sidebar-link.active {
+    background: var(--hub-sidebar-link-active-bg);
+    color: var(--hub-sidebar-link-active-color);
+}
+
+.hub-sidebar .sidebar-item.active > .sidebar-link > .hub-icon,
+.hub-sidebar .sidebar-item.active > .sidebar-link > svg,
+.hub-sidebar .sidebar-link.active > .hub-icon,
+.hub-sidebar .sidebar-link.active > svg {
+    color: var(--hub-sidebar-link-active-color);
+}
+
+.hub-sidebar .sidebar-header {
+    display: block;
+    margin: 0 0 0 .115rem;
+    /* uvlhub.io's heading sits in an entry of its own: its .15rem and a
+       taller line below the words. */
+    padding: calc(1.25rem + .65rem) 1rem .875rem;
+    background: transparent;
+    color: var(--hub-sidebar-heading-color);
+    font-size: .95rem;
+    font-weight: var(--hub-fw-semibold);
+    line-height: 1.5;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity .3s ease;
+}
+
+.hub-sidebar-footer {
+    flex: 0 0 auto;
+    padding: .5rem 1.5rem 1.5rem;
+}
+
+.hub-sidebar-version {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 40px;
+    padding: 0 1rem;
+    border-radius: var(--hub-radius);
+    background-color: var(--hub-sidebar-version-bg);
+    color: var(--hub-sidebar-version-color);
+    font-size: 1.1rem;
+    font-weight: var(--hub-fw-medium);
+    white-space: nowrap;
+    overflow: hidden;
+    transition: color var(--hub-transition);
+}
+
+.hub-sidebar-version:hover,
+.hub-sidebar-version:focus-visible {
+    color: #fff;
+}
+
+/* The document icon stands in for the release on the rail only. */
+.hub-sidebar-version .hub-icon {
+    display: none;
+    flex: 0 0 auto;
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+/* ── Shell: the rail (a folded sidebar, from 992px) ───────────────────── */
+
+@media (min-width: 992px) {
+    .hub-sidebar-minimized .hub-main {
+        margin-left: var(--hub-sidebar-width-minimized);
+    }
+
+    .hub-sidebar-minimized .hub-sidebar-toggle {
+        color: var(--hub-sidebar-toggle-active-color);
+    }
+
+    .hub-sidebar-minimized .hub-sidebar-toggle svg {
+        transform: rotate(180deg);
+    }
+
+    .hub-sidebar-minimized .hub-sidebar:not(:hover):not(:has(:focus-visible)),
+    .hub-sidebar-minimized .hub-sidebar.hub-sidebar-resting {
+        width: var(--hub-sidebar-width-minimized);
+    }
+
+    .hub-sidebar-minimized .hub-sidebar:not(:hover):not(:has(:focus-visible)) .hub-sidebar-brand,
+    .hub-sidebar-minimized .hub-sidebar.hub-sidebar-resting .hub-sidebar-brand {
+        justify-content: center;
+        padding: 0;
+    }
+
+    .hub-sidebar-minimized .hub-sidebar:not(:hover):not(:has(:focus-visible)) .hub-sidebar-logo,
+    .hub-sidebar-minimized .hub-sidebar.hub-sidebar-resting .hub-sidebar-logo {
+        display: none;
+    }
+
+    .hub-sidebar-minimized .hub-sidebar:not(:hover):not(:has(:focus-visible)) .sidebar-link > span,
+    .hub-sidebar-minimized .hub-sidebar.hub-sidebar-resting .sidebar-link > span,
+    .hub-sidebar-minimized .hub-sidebar:not(:hover):not(:has(:focus-visible)) .sidebar-header,
+    .hub-sidebar-minimized .hub-sidebar.hub-sidebar-resting .sidebar-header {
+        opacity: 0;
+    }
+
+    .hub-sidebar-minimized .hub-sidebar:not(:hover):not(:has(:focus-visible)) .hub-sidebar-footer,
+    .hub-sidebar-minimized .hub-sidebar.hub-sidebar-resting .hub-sidebar-footer {
+        padding-right: .75rem;
+        padding-left: .75rem;
+    }
+
+    .hub-sidebar-minimized .hub-sidebar:not(:hover):not(:has(:focus-visible)) .hub-sidebar-version,
+    .hub-sidebar-minimized .hub-sidebar.hub-sidebar-resting .hub-sidebar-version {
+        width: 36px;
+        padding: 0;
+        margin: 0 auto;
+    }
+
+    .hub-sidebar-minimized .hub-sidebar:not(:hover):not(:has(:focus-visible)) .hub-sidebar-version .hub-icon,
+    .hub-sidebar-minimized .hub-sidebar.hub-sidebar-resting .hub-sidebar-version .hub-icon {
+        display: block;
+    }
+
+    .hub-sidebar-minimized .hub-sidebar:not(:hover):not(:has(:focus-visible)) .hub-sidebar-version-label,
+    .hub-sidebar-minimized .hub-sidebar.hub-sidebar-resting .hub-sidebar-version-label {
+        display: none;
+    }
+
+    /* Unfolded by the pointer or the keyboard, over the page and without
+       pushing it. */
+    .hub-sidebar-minimized .hub-sidebar:hover:not(.hub-sidebar-resting),
+    .hub-sidebar-minimized .hub-sidebar:has(:focus-visible):not(.hub-sidebar-resting) {
+        box-shadow: 0 0 30px rgba(0, 0, 0, .25);
+    }
+
+    .hub-drawer-toggle,
+    .hub-header-logo,
+    .hub-header-drawer-item,
+    .hub-drawer-overlay {
+        display: none !important;
+    }
+}
+
+/* ── Shell: the drawer (a phone's sidebar, under 992px) ──────────────── */
+
+@media (max-width: 991.98px) {
+    .hub-main {
+        margin-left: 0;
+    }
+
+    .hub-sidebar {
+        z-index: 106;
+        width: var(--hub-sidebar-drawer-width);
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform .3s ease, visibility 0s linear .3s;
+    }
+
+    .hub-drawer-open .hub-sidebar {
+        transform: none;
+        visibility: visible;
+        box-shadow: var(--hub-sidebar-drawer-shadow);
+        transition: transform .3s ease;
+    }
+
+    /* No logo row and no release in the drawer, as on uvlhub.io. */
+    .hub-sidebar-brand,
+    .hub-sidebar-footer {
+        display: none;
+    }
+
+    .hub-sidebar-menu {
+        padding-top: 1rem;
+    }
+
+    .hub-drawer-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 105;
+        background-color: var(--hub-drawer-overlay);
+    }
+
+    /* An open drawer holds the focus, without a ring around all of it. */
+    .hub-sidebar:focus,
+    .hub-header-menu:focus {
+        outline: 0;
+    }
+
+    .hub-drawer-open,
+    .hub-header-drawer-open {
+        overflow: hidden;
+    }
+
+    /* The header's menu (the search) is a drawer from the right on a
+       phone, opened from the last button of the header. */
+    .hub-header-menu {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 106;
+        flex-direction: column;
+        align-items: flex-start;
+        width: var(--hub-header-drawer-width);
+        /* The search button where uvlhub.io has it, near the top left. */
+        padding: 1.25rem .5rem;
+        background-color: var(--hub-surface);
+        transform: translateX(100%);
+        visibility: hidden;
+        transition: transform .3s ease, visibility 0s linear .3s;
+    }
+
+    .hub-header-drawer-open .hub-header-menu {
+        transform: none;
+        visibility: visible;
+        box-shadow: var(--hub-sidebar-drawer-shadow);
+        transition: transform .3s ease;
+    }
+
+    .hub-header-drawer-toggle {
+        width: 30px;
+        height: 30px;
+    }
+
+    /* The panel is on the right: the icon's tinted side too. */
+    .hub-header-drawer-toggle svg {
+        transform: scaleX(-1);
+    }
+}
+
+/* ── Shell: the header ─────────────────────────────────────────────────── */
+
+.hub-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: .5rem;
+    /* A minimum: a slot that draws something taller grows the header
+       instead of spilling over the page. */
+    min-height: var(--hub-header-height);
+    padding: 0 var(--hub-content-gutter);
+    background-color: var(--hub-header-bg);
+    box-shadow: var(--hub-shadow-header);
+}
+
+@media (max-width: 991.98px) {
+    /* Static on a phone, and no stacking context of its own, so the right
+       drawer it holds opens over the overlay like the sidebar does. */
+    .hub-header {
+        position: relative;
+        z-index: auto;
+        gap: .25rem;
+        padding-left: calc(var(--hub-content-gutter) - 9px);
+    }
+}
+
+/* AdminKit takes the outline off some of the header's links on focus. */
+.hub-header :is(a, button):focus-visible {
+    outline: var(--hub-focus-width) solid var(--hub-focus-color);
+    outline-offset: 2px;
+}
+
+/* A menu open under its toggle says where the focus is already. */
+.hub-header [data-bs-toggle="dropdown"][aria-expanded="true"]:focus-visible {
+    outline: 0;
+}
+
+.hub-header-logo {
+    display: flex;
+    align-items: center;
+    margin-right: .25rem;
+}
+
+/* The site's name, for a hub without a compact logo, gives way to the
+   buttons on a narrow phone. */
+.hub-header-logo:has(.hub-header-name) {
+    min-width: 0;
+}
+
+.hub-header-name {
+    overflow: hidden;
+    color: var(--hub-heading-color);
+    font-size: 1.15rem;
+    font-weight: var(--hub-fw-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hub-header-menu {
+    display: flex;
+    min-width: 0;
+}
+
+/* In the header from 992px; below, a drawer that starts at its top left. */
+@media (min-width: 992px) {
+    .hub-header-menu {
+        align-items: center;
+    }
+}
+
+.hub-header-actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 0 auto;
+    padding: 0;
+    list-style: none;
+}
+
+.hub-header-actions > .nav-item {
+    display: flex;
+    align-items: center;
+}
+
+.hub-header-slot {
+    gap: .5rem;
+}
+
+/* An icon-only button: the search, the menu, the login, the account. */
+.hub-header-icon,
+.hub-header .nav-icon,
+.hub-user-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--hub-header-control-size);
+    height: var(--hub-header-control-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--hub-radius);
+    background: transparent;
+    color: var(--hub-header-icon-color);
+    line-height: 1;
+    cursor: pointer;
+    transition: color var(--hub-transition), background-color var(--hub-transition);
+}
+
+.hub-header-icon .hub-icon,
+.hub-header-icon svg,
+.hub-header .nav-icon .hub-icon,
+.hub-header .nav-icon svg {
+    width: var(--hub-header-icon-size);
+    height: var(--hub-header-icon-size);
+}
+
+.hub-header-icon:hover,
+.hub-header .nav-icon:hover,
+.hub-header .nav-icon[aria-expanded="true"],
+.hub-user-toggle:hover,
+.hub-user-toggle[aria-expanded="true"] {
+    background-color: var(--hub-gray-100);
+    color: var(--hub-primary);
+}
+
+.hub-header .nav-icon::after,
+.hub-header-actions .dropdown-toggle::after {
+    display: none !important;
+}
+
+/* The account is its initials, at the end of the header, without a box
+   around them (uvlhub.io's), so its menu ends at the gutter too. */
+.hub-user-toggle,
+.hub-user-toggle:hover,
+.hub-user-toggle[aria-expanded="true"] {
+    justify-content: flex-end;
+    width: auto;
+    min-width: 24px;
+    background: transparent;
+}
+
+/* A button with a label (Cite us!), and the links features put among the
+   buttons (Download all, Log in), drawn the same. */
+.hub-header-btn,
+.hub-header-actions .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    height: auto;
+    padding: .5rem 1rem;
+    border: 0;
+    border-radius: var(--hub-radius);
+    background: transparent;
+    color: var(--hub-header-btn-color);
+    font-size: 1.1rem;
+    font-weight: var(--hub-fw-semibold);
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--hub-transition), background-color var(--hub-transition);
+}
+
+.hub-header-btn .hub-icon,
+.hub-header-btn svg,
+.hub-header-actions .nav-link .hub-icon,
+.hub-header-actions .nav-link svg {
+    flex: 0 0 auto;
+    width: var(--hub-header-icon-size);
+    height: var(--hub-header-icon-size);
+    color: var(--hub-header-icon-color);
+    transition: color var(--hub-transition);
+}
+
+/* Cite us! carries a small heart, and Download all a smaller cloud. */
+.hub-header-btn .hub-icon-sm {
+    width: 1rem;
+    height: 1rem;
+}
+
+.hub-header-slot .nav-link .hub-icon,
+.hub-header-slot .nav-link svg {
+    width: 1.375rem;
+    height: 1.375rem;
+}
+
+.hub-header-btn:hover,
+.hub-header-actions .nav-link:hover,
+.hub-header-actions .nav-link:focus-visible {
+    color: var(--hub-primary);
+}
+
+.hub-header-btn:hover .hub-icon,
+.hub-header-btn:hover svg,
+.hub-header-actions .nav-link:hover .hub-icon,
+.hub-header-actions .nav-link:hover svg {
+    color: var(--hub-primary);
+}
+
+/* A menu among the buttons (Download all) is a soft pill, as on uvlhub.io. */
+.hub-header-slot .dropdown > .nav-link,
+.hub-header-slot .dropdown > .btn {
+    background-color: var(--hub-header-pill-bg);
+    color: var(--hub-header-pill-color);
+}
+
+.hub-header-slot .dropdown > .nav-link:hover,
+.hub-header-slot .dropdown > .nav-link[aria-expanded="true"],
+.hub-header-slot .dropdown > .btn:hover {
+    background-color: var(--hub-header-pill-hover-bg);
+    color: var(--hub-header-pill-color);
+}
+
+.hub-header-actions .topbar-lang .nav-link {
+    padding: .5rem .5rem;
+    color: var(--hub-gray-600);
+}
+
+.hub-header-actions .topbar-lang .nav-link.active {
+    color: var(--hub-primary);
+}
+
+/* The menus open under the header. */
+.hub-header .dropdown-menu {
+    z-index: 107;
+}
+
+/* The mode: the sun in the light mode, the moon in the dark one, and its
+   menu of three, the chosen one marked. */
+.hub-header-btn .hub-mode-dark-icon,
+[data-bs-theme="dark"] .hub-header-btn .hub-mode-light-icon {
+    display: none;
+}
+
+[data-bs-theme="dark"] .hub-header-btn .hub-mode-dark-icon {
+    display: inline-block;
+}
+
+.hub-mode-menu {
+    --bs-dropdown-min-width: 150px;
+    width: 150px;
+}
+
+.hub-mode-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .5rem .75rem;
+    color: var(--hub-gray-700);
+}
+
+.hub-mode-menu .dropdown-item .hub-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--hub-gray-500);
+}
+
+.hub-mode-menu .dropdown-item:hover,
+.hub-mode-menu .dropdown-item.active,
+.hub-mode-menu .dropdown-item:hover .hub-icon,
+.hub-mode-menu .dropdown-item.active .hub-icon {
+    color: var(--hub-primary);
+}
+
+/* The account. */
+.hub-avatar {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--hub-primary-light);
+    color: var(--hub-primary);
+    font-size: 1.075rem;
+    font-weight: var(--hub-fw-semibold);
+    line-height: 1.5;
+}
+
+.hub-avatar-lg {
+    margin-right: 1.25rem;
+    font-size: 1.35rem;
+}
+
+.hub-user-menu {
+    --bs-dropdown-min-width: 275px;
+    width: 275px;
+    /* Less at the bottom: the last entry's margin adds to it. */
+    padding: 1rem 0 .6rem;
+}
+
+/* Its margins collapse with the identity's and the first entry's. */
+.hub-user-menu .dropdown-divider {
+    margin: .65rem 0 .9rem;
+}
+
+.hub-user-identity {
+    margin: .15rem .75rem;
+    padding: .65rem .75rem;
+}
+
+.hub-user-name {
+    color: var(--hub-gray-900);
+    font-size: 1.15rem;
+    font-weight: var(--hub-fw-semibold);
+}
+
+.hub-user-email {
+    color: var(--hub-text-muted);
+    font-size: .95rem;
+    font-weight: var(--hub-fw-medium);
+}
+
+/* Over the components' .dropdown-menu > .dropdown-item, further down. The
+   entries' margins collapse into one between them. */
+.dropdown-menu.hub-user-menu > .dropdown-item {
+    width: auto;
+    margin: .55rem 1.25rem;
+    padding: .65rem 1.25rem;
+    color: var(--hub-gray-800);
+    font-size: 1.075rem;
+}
+
+/* Profile's identity block (layout.navbar.user) in the shell's sizes: its
+   avatar, the name and the address under it. */
+.hub-user-identity .fw-bold {
+    font-size: 1.15rem;
+    font-weight: var(--hub-fw-semibold) !important;
+}
+
+.hub-user-identity .small {
+    font-size: .95rem;
+    font-weight: var(--hub-fw-medium);
+}
+
+.hub-user-identity .avatar {
+    width: auto;
+    height: auto;
+    margin: 0 1.25rem 0 0;
+    background-color: var(--hub-primary-light) !important;
+    color: var(--hub-primary) !important;
+    font-size: 1.35rem;
+}
+
+.hub-user-identity .px-3,
+.hub-user-identity .py-2 {
+    padding: 0 !important;
+}
+
+.hub-user-identity .me-2 {
+    margin-right: 1.25rem !important;
+}
+
+/* ── Shell: the title band and the content ────────────────────────────── */
+
+.hub-toolbar {
+    padding: var(--hub-toolbar-padding-y) var(--hub-content-gutter);
+}
+
+.hub-page-title {
+    margin: 0;
+    color: var(--hub-heading-color);
+    font-size: var(--hub-page-title-size);
+    font-weight: var(--hub-heading-weight);
+    line-height: 1.2;
+}
+
+@media (max-width: 1199.98px) {
+    .hub-page-title {
+        font-size: calc(1.26rem + .12vw);
+    }
+}
+
+.hub-content {
+    flex: 1 0 auto;
+    width: 100%;
+    padding: 0 var(--hub-content-gutter) var(--hub-content-gutter);
+}
+
+/* The skip link's target: focused, but not a control to ring. */
+.hub-content:focus {
+    outline: 0;
+}
+
+/* A page that draws its own heading starts where the band would end, as
+   under uvlhub.io's empty toolbar. */
+.hub-content-untitled {
+    padding-top: calc(2 * var(--hub-toolbar-padding-y));
+}
+
+/* ── Shell: the footer ─────────────────────────────────────────────────── */
+
+.hub-footer {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    min-height: var(--hub-footer-height);
+    padding: .75rem var(--hub-content-gutter);
+    background-color: var(--hub-footer-bg);
+    color: var(--hub-body-color);
+    font-size: 1rem;
+}
+
+.hub-footer p,
+.hub-footer ul {
+    margin: 0;
+}
+
+.hub-footer-year {
+    margin-right: .25rem;
+    color: var(--hub-text-muted);
+    font-weight: var(--hub-fw-medium);
+}
+
+.hub-footer .list-inline-item a,
+.hub-footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .65rem 0;
+    color: var(--hub-footer-link-color);
+    font-weight: var(--hub-fw-medium);
+}
+
+.hub-footer .list-inline-item a:hover,
+.hub-footer-link:hover {
+    color: var(--hub-primary);
+}
+
+.hub-footer-link .hub-icon,
+.hub-footer-link svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--hub-gray-500);
+}
+
+/* On a phone the link comes first, centred, as on uvlhub.io. */
+@media (max-width: 767.98px) {
+    .hub-footer {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        gap: .15rem;
+        padding-top: .75rem;
+        padding-bottom: .75rem;
+    }
+
+    .hub-footer-links {
+        align-self: center;
+    }
+}
+
+/* The chrome's Phosphor icons take the colour of their text. */
+.hub-icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+    vertical-align: -.125em;
+}
+
+/* ── Components: the grid ──────────────────────────────────────────────── */
+
+/* Bootstrap's gutter, 1.5rem, as on uvlhub.io: AdminKit's build sets 24px,
+   which leaves every column a few pixels narrower (the home's lead wraps
+   to three lines). A row that names its own gutter (g-4, gx-md-2) keeps it. */
+.row:not([class^="g-"], [class*=" g-"], [class^="gx-"], [class*=" gx-"]) {
+    --bs-gutter-x: var(--hub-grid-gutter);
+}
+
+/* ── Components: cards ─────────────────────────────────────────────────── */
+
+.card {
+    --bs-card-spacer-y: var(--hub-card-padding-y);
+    --bs-card-spacer-x: var(--hub-card-padding-x);
+    --bs-card-title-spacer-y: .5rem;
+    --bs-card-border-width: 1px;
+    --bs-card-border-color: var(--hub-card-border-color);
+    --bs-card-border-radius: var(--hub-radius-lg);
+    --bs-card-inner-border-radius: calc(var(--hub-radius-lg) - 1px);
+    --bs-card-cap-padding-y: .5rem;
+    --bs-card-cap-padding-x: var(--hub-card-padding-x);
+    --bs-card-cap-bg: transparent;
+    --bs-card-bg: var(--hub-surface);
+    --bs-card-color: var(--hub-body-color);
+    margin-bottom: 0;
+    box-shadow: var(--hub-shadow-card);
+}
+
+/* Cards carry no margin of their own, as in Bootstrap and on uvlhub.io (a
+   list that lays them out with a gap gets just the gap). Cards stacked in
+   the flow of a column or of the page are kept apart. */
+.hub-content > .card + .card,
+.col > .card + .card,
+[class*="col-"] > .card + .card {
+    margin-top: var(--hub-card-gap);
+}
+
+.card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--hub-card-header-height);
+}
+
+.card-title,
+.card-header .card-title,
+.card-header > h1, .card-header > h2, .card-header > h3,
+.card-header > h4, .card-header > h5, .card-header > h6 {
+    margin-bottom: 0;
+    color: var(--hub-heading-color);
+    font-size: var(--hub-card-title-size);
+    font-weight: var(--hub-fw-medium);
+    line-height: 1.2;
+}
+
+.card-body > .card-title {
+    margin-bottom: var(--bs-card-title-spacer-y);
+}
+
+.card-subtitle {
+    color: var(--hub-text-muted);
+}
+
+.card-footer {
+    padding: 1.5rem var(--hub-card-padding-x);
+    background-color: transparent;
+}
+
+@media (max-width: 991.98px) {
+    .card {
+        --bs-card-spacer-y: var(--hub-card-padding-y);
+        --bs-card-spacer-x: var(--hub-card-padding-x);
+    }
+}
+
+/* ── Components: buttons ───────────────────────────────────────────────── */
+
+.btn {
+    --bs-btn-padding-x: var(--hub-btn-padding-x);
+    --bs-btn-padding-y: var(--hub-btn-padding-y);
+    --bs-btn-font-family: var(--hub-font-sans);
+    --bs-btn-font-size: var(--hub-btn-font-size);
+    --bs-btn-font-weight: var(--hub-fw-medium);
+    --bs-btn-line-height: 1.5;
+    --bs-btn-border-width: 0;
+    --bs-btn-border-radius: var(--hub-radius);
+    --bs-btn-box-shadow: none;
+    --bs-btn-focus-box-shadow: var(--hub-focus-ring);
+    --bs-btn-color: var(--hub-gray-900);
+    --bs-btn-hover-color: var(--hub-gray-900);
+    --bs-btn-active-color: var(--hub-gray-900);
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-active-bg: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    transition: color var(--hub-transition), background-color var(--hub-transition), border-color var(--hub-transition), box-shadow var(--hub-transition);
+}
+
+.btn:hover {
+    background-color: var(--bs-btn-hover-bg);
+    color: var(--bs-btn-hover-color);
+}
+
+.btn:focus {
+    box-shadow: none;
+}
+
+.btn:focus-visible {
+    box-shadow: var(--bs-btn-focus-box-shadow);
+    outline: 0;
+}
+
+/* A block button keeps the width its parent gives it. */
+.btn.w-100,
+.d-grid > .btn {
+    display: flex;
+}
+
+.btn-sm,
+.btn-group-sm > .btn {
+    --bs-btn-padding-y: var(--hub-btn-sm-padding-y);
+    --bs-btn-padding-x: var(--hub-btn-sm-padding-x);
+    --bs-btn-font-size: var(--hub-btn-sm-font-size);
+    --bs-btn-border-radius: var(--hub-radius-sm);
+}
+
+.btn-lg,
+.btn-group-lg > .btn {
+    --bs-btn-padding-y: var(--hub-btn-lg-padding-y);
+    --bs-btn-padding-x: var(--hub-btn-lg-padding-x);
+    --bs-btn-font-size: var(--hub-btn-lg-font-size);
+    --bs-btn-border-radius: var(--hub-radius-lg);
+}
+
+/* feather's own 24px, as uvlhub.io leaves it, in a button of the normal
+   size or larger; a small button keeps it to its text. Two steps for the
+   icons uvlhub.io draws smaller in a button (Cite us!'s heart). */
+.btn .feather {
+    width: var(--hub-btn-icon-size);
+    height: var(--hub-btn-icon-size);
+}
+
+.btn-sm .feather,
+.btn-group-sm > .btn .feather {
+    width: var(--hub-btn-sm-icon-size);
+    height: var(--hub-btn-sm-icon-size);
+}
+
+.btn .feather.hub-btn-icon-md {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.btn .feather.hub-btn-icon-sm {
+    width: 1rem;
+    height: 1rem;
+}
+
+.btn-primary {
+    --bs-btn-color: var(--hub-primary-inverse);
+    --bs-btn-bg: var(--hub-primary);
+    --bs-btn-border-color: var(--hub-primary);
+    --bs-btn-hover-color: var(--hub-primary-inverse);
+    --bs-btn-hover-bg: var(--hub-primary-active);
+    --bs-btn-hover-border-color: var(--hub-primary-active);
+    --bs-btn-active-color: var(--hub-primary-inverse);
+    --bs-btn-active-bg: var(--hub-primary-active);
+    --bs-btn-active-border-color: var(--hub-primary-active);
+    --bs-btn-disabled-color: var(--hub-primary-inverse);
+    --bs-btn-disabled-bg: var(--hub-primary);
+    --bs-btn-disabled-border-color: var(--hub-primary);
+}
+
+.btn-secondary {
+    --bs-btn-color: var(--hub-secondary-text);
+    --bs-btn-bg: var(--hub-secondary);
+    --bs-btn-border-color: var(--hub-secondary);
+    --bs-btn-hover-color: var(--hub-secondary-text);
+    --bs-btn-hover-bg: var(--hub-secondary-active);
+    --bs-btn-hover-border-color: var(--hub-secondary-active);
+    --bs-btn-active-color: var(--hub-secondary-text);
+    --bs-btn-active-bg: var(--hub-secondary-active);
+    --bs-btn-active-border-color: var(--hub-secondary-active);
+    --bs-btn-disabled-color: var(--hub-secondary-text);
+    --bs-btn-disabled-bg: var(--hub-secondary);
+    --bs-btn-disabled-border-color: var(--hub-secondary);
+}
+
+.btn-light {
+    --bs-btn-color: var(--hub-gray-800);
+    --bs-btn-bg: var(--hub-light);
+    --bs-btn-border-color: var(--hub-light);
+    --bs-btn-hover-color: var(--hub-gray-800);
+    --bs-btn-hover-bg: var(--hub-light-active);
+    --bs-btn-hover-border-color: var(--hub-light-active);
+    --bs-btn-active-color: var(--hub-gray-800);
+    --bs-btn-active-bg: var(--hub-light-active);
+    --bs-btn-active-border-color: var(--hub-light-active);
+    --bs-btn-disabled-color: var(--hub-gray-800);
+    --bs-btn-disabled-bg: var(--hub-light);
+    --bs-btn-disabled-border-color: var(--hub-light);
+}
+
+.btn-light.text-muted:hover {
+    color: var(--hub-primary) !important;
+}
+
+.btn-dark {
+    --bs-btn-color: var(--hub-dark-inverse);
+    --bs-btn-bg: var(--hub-dark);
+    --bs-btn-border-color: var(--hub-dark);
+    --bs-btn-hover-color: var(--hub-dark-inverse);
+    --bs-btn-hover-bg: var(--hub-dark-active);
+    --bs-btn-hover-border-color: var(--hub-dark-active);
+    --bs-btn-active-color: var(--hub-dark-inverse);
+    --bs-btn-active-bg: var(--hub-dark-active);
+    --bs-btn-active-border-color: var(--hub-dark-active);
+}
+
+.btn-success { --bs-btn-color: var(--hub-success-inverse); --bs-btn-hover-color: var(--hub-success-inverse); --bs-btn-active-color: var(--hub-success-inverse); --bs-btn-disabled-color: var(--hub-success-inverse); }
+.btn-info { --bs-btn-color: var(--hub-info-inverse); --bs-btn-hover-color: var(--hub-info-inverse); --bs-btn-active-color: var(--hub-info-inverse); --bs-btn-disabled-color: var(--hub-info-inverse); }
+.btn-warning { --bs-btn-color: var(--hub-warning-inverse); --bs-btn-hover-color: var(--hub-warning-inverse); --bs-btn-active-color: var(--hub-warning-inverse); --bs-btn-disabled-color: var(--hub-warning-inverse); }
+.btn-danger { --bs-btn-color: var(--hub-danger-inverse); --bs-btn-hover-color: var(--hub-danger-inverse); --bs-btn-active-color: var(--hub-danger-inverse); --bs-btn-disabled-color: var(--hub-danger-inverse); }
+
+.btn-success { --bs-btn-bg: var(--hub-success); --bs-btn-border-color: var(--hub-success); --bs-btn-hover-bg: var(--hub-success-active); --bs-btn-hover-border-color: var(--hub-success-active); --bs-btn-active-bg: var(--hub-success-active); --bs-btn-active-border-color: var(--hub-success-active); --bs-btn-disabled-bg: var(--hub-success); --bs-btn-disabled-border-color: var(--hub-success); }
+.btn-info { --bs-btn-bg: var(--hub-info); --bs-btn-border-color: var(--hub-info); --bs-btn-hover-bg: var(--hub-info-active); --bs-btn-hover-border-color: var(--hub-info-active); --bs-btn-active-bg: var(--hub-info-active); --bs-btn-active-border-color: var(--hub-info-active); --bs-btn-disabled-bg: var(--hub-info); --bs-btn-disabled-border-color: var(--hub-info); }
+.btn-warning { --bs-btn-bg: var(--hub-warning); --bs-btn-border-color: var(--hub-warning); --bs-btn-hover-bg: var(--hub-warning-active); --bs-btn-hover-border-color: var(--hub-warning-active); --bs-btn-active-bg: var(--hub-warning-active); --bs-btn-active-border-color: var(--hub-warning-active); --bs-btn-disabled-bg: var(--hub-warning); --bs-btn-disabled-border-color: var(--hub-warning); }
+.btn-danger { --bs-btn-bg: var(--hub-danger); --bs-btn-border-color: var(--hub-danger); --bs-btn-hover-bg: var(--hub-danger-active); --bs-btn-hover-border-color: var(--hub-danger-active); --bs-btn-active-bg: var(--hub-danger-active); --bs-btn-active-border-color: var(--hub-danger-active); --bs-btn-disabled-bg: var(--hub-danger); --bs-btn-disabled-border-color: var(--hub-danger); }
+
+/* AdminKit writes the label of its solid buttons outright, white (dark on
+   the light one) in every state, over Bootstrap's variables: Go to GitHub
+   came out white on light grey. The variables again, with the same weight
+   as AdminKit's rules, so each button takes the colours set above. */
+:is(.btn-primary, .btn-secondary, .btn-success, .btn-info, .btn-warning, .btn-danger, .btn-light, .btn-dark),
+:is(.btn-primary, .btn-secondary, .btn-success, .btn-info, .btn-warning, .btn-danger, .btn-light, .btn-dark):focus,
+:is(.btn-primary, .btn-secondary, .btn-success, .btn-info, .btn-warning, .btn-danger, .btn-light, .btn-dark).focus {
+    color: var(--bs-btn-color);
+}
+
+:is(.btn-primary, .btn-secondary, .btn-success, .btn-info, .btn-warning, .btn-danger, .btn-light, .btn-dark):hover:not(:disabled):not(.disabled),
+:is(.btn-primary, .btn-secondary, .btn-success, .btn-info, .btn-warning, .btn-danger, .btn-light, .btn-dark).hover:not(:disabled):not(.disabled) {
+    color: var(--bs-btn-hover-color);
+}
+
+:is(.btn-primary, .btn-secondary, .btn-success, .btn-info, .btn-warning, .btn-danger, .btn-light, .btn-dark):disabled,
+:is(.btn-primary, .btn-secondary, .btn-success, .btn-info, .btn-warning, .btn-danger, .btn-light, .btn-dark).disabled {
+    color: var(--bs-btn-disabled-color);
+}
+
+.show > :is(.btn-primary, .btn-secondary, .btn-success, .btn-info, .btn-warning, .btn-danger, .btn-light, .btn-dark).dropdown-toggle {
+    color: var(--bs-btn-active-color);
+}
+
+/* Outline buttons carry no visible border on uvlhub.io: a dark label on
+   nothing, filled on hover. */
+.btn[class*="btn-outline-"] {
+    --bs-btn-color: var(--hub-gray-900);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: var(--hub-gray-900);
+    --bs-btn-hover-bg: var(--hub-gray-200);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-color: var(--hub-gray-900);
+    --bs-btn-active-bg: var(--hub-gray-200);
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-disabled-color: var(--hub-gray-500);
+    --bs-btn-disabled-border-color: transparent;
+}
+
+.btn.btn-outline-primary {
+    --bs-btn-hover-color: var(--hub-primary-inverse);
+    --bs-btn-hover-bg: var(--hub-primary);
+    --bs-btn-active-color: var(--hub-primary-inverse);
+    --bs-btn-active-bg: var(--hub-primary-active);
+}
+
+.btn.btn-outline-danger {
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--hub-danger);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--hub-danger-active);
+}
+
+/* An outline button that is the label of a radio or checkbox (btn-check)
+   is one of a set of options: a dashed box, tinted when chosen. */
+.btn-check + .btn[class*="btn-outline-"] {
+    --bs-btn-border-width: 1px;
+    --bs-btn-border-color: var(--hub-gray-300);
+    --bs-btn-hover-color: var(--hub-gray-900);
+    --bs-btn-hover-bg: var(--hub-primary-light);
+    --bs-btn-hover-border-color: var(--hub-primary);
+    --bs-btn-active-color: var(--hub-gray-900);
+    --bs-btn-active-bg: var(--hub-primary-light);
+    --bs-btn-active-border-color: var(--hub-primary);
+    border-style: dashed;
+}
+
+.btn-check:focus-visible + .btn {
+    box-shadow: var(--hub-focus-ring);
+}
+
+.btn-link {
+    --bs-btn-color: var(--hub-link);
+    --bs-btn-hover-color: var(--hub-link);
+    --bs-btn-active-color: var(--hub-link);
+    --bs-btn-padding-x: 0;
+    --bs-btn-padding-y: 0;
+    text-decoration: none;
+}
+
+/* The shell's soft primary button (Copy, the Download of a format menu). */
+.hub-btn-soft-primary {
+    --bs-btn-color: var(--hub-primary);
+    --bs-btn-bg: var(--hub-primary-light);
+    --bs-btn-border-color: var(--hub-primary-light);
+    --bs-btn-hover-color: var(--hub-primary-inverse);
+    --bs-btn-hover-bg: var(--hub-primary);
+    --bs-btn-hover-border-color: var(--hub-primary);
+    --bs-btn-active-color: var(--hub-primary-inverse);
+    --bs-btn-active-bg: var(--hub-primary-active);
+    --bs-btn-active-border-color: var(--hub-primary-active);
+}
+
+.btn-close {
+    width: .75rem;
+    height: .75rem;
+    padding: .5rem;
+    border-radius: var(--hub-radius-sm);
+    opacity: .5;
+}
+
+.btn-close:hover {
+    opacity: .9;
+}
+
+.btn-close:focus {
+    box-shadow: none;
+}
+
+.btn-close:focus-visible {
+    box-shadow: var(--hub-focus-ring);
+}
+
+/* ── Components: badges ────────────────────────────────────────────────── */
+
+.badge {
+    --bs-badge-padding-x: .5rem;
+    --bs-badge-padding-y: .325rem;
+    --bs-badge-font-size: .85rem;
+    --bs-badge-font-weight: var(--hub-fw-semibold);
+    --bs-badge-border-radius: var(--hub-radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.badge.bg-secondary,
+.badge.text-bg-secondary {
+    background-color: var(--hub-secondary) !important;
+    color: var(--hub-gray-900) !important;
+}
+
+.badge.bg-light,
+.badge.text-bg-light {
+    background-color: var(--hub-light) !important;
+    color: var(--hub-gray-800);
+}
+
+.badge.bg-primary,
+.badge.text-bg-primary {
+    background-color: var(--hub-primary) !important;
+}
+
+/* A solid warning or success badge (bg-*) with Bootstrap's white label:
+   the dark one, as on the buttons. */
+.badge.bg-warning:not(.bg-opacity-10):not([class*="text-"]) { color: var(--hub-warning-inverse); }
+.badge.bg-success:not(.bg-opacity-10):not([class*="text-"]) { color: var(--hub-success-inverse); }
+
+/* Soft badges in plain Bootstrap (bg-success bg-opacity-10 text-success),
+   in the shell's light tints. */
+.badge.bg-opacity-10.bg-success { background-color: var(--hub-success-light) !important; }
+.badge.bg-opacity-10.bg-warning { background-color: var(--hub-warning-light) !important; }
+.badge.bg-opacity-10.bg-danger { background-color: var(--hub-danger-light) !important; }
+.badge.bg-opacity-10.bg-info { background-color: var(--hub-info-light) !important; }
+.badge.bg-opacity-10.bg-primary { background-color: var(--hub-primary-light) !important; }
+
+/* ── Components: forms ─────────────────────────────────────────────────── */
+
+.form-label,
+.col-form-label {
+    margin-bottom: .5rem;
+    color: var(--hub-gray-900);
+    font-size: 1rem;
+    font-weight: var(--hub-fw-medium);
+}
+
+.form-control,
+.form-select {
+    padding: var(--hub-input-padding-y) var(--hub-input-padding-x);
+    border: 1px solid var(--hub-input-border-color);
+    border-radius: var(--hub-radius);
+    background-color: var(--hub-surface);
+    color: var(--hub-input-color);
+    font-size: var(--hub-input-font-size);
+    font-weight: var(--hub-fw-medium);
+    line-height: 1.5;
+    box-shadow: none;
+    transition: color var(--hub-transition), background-color var(--hub-transition), border-color var(--hub-transition);
+}
+
+.form-control::placeholder {
+    color: var(--hub-gray-500);
+    font-weight: var(--hub-fw-medium);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--hub-input-focus-border-color);
+    background-color: var(--hub-surface);
+    color: var(--hub-input-color);
+    box-shadow: none;
+    outline: 0;
+}
+
+.form-control:focus-visible,
+.form-select:focus-visible {
+    outline: 0;
+}
+
+/* A field reached with the keyboard shows it: the browser marks every
+   focused field :focus-visible, so scripts.js tells the two apart and
+   writes data-hub-input="keyboard" on <html> while the keyboard moves. */
+[data-hub-input="keyboard"] .form-control:focus,
+[data-hub-input="keyboard"] .form-select:focus {
+    border-color: var(--hub-focus-input-border-color);
+    box-shadow: var(--hub-focus-ring);
+}
+
+.form-control:disabled,
+.form-control[readonly],
+.form-select:disabled {
+    background-color: var(--hub-gray-100);
+    color: var(--hub-gray-600);
+}
+
+.form-select {
+    padding-right: calc(var(--hub-input-padding-x) * 3);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath fill=%27none%27 stroke=%27%2378829D%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%272%27 d=%27m2 5 6 6 6-6%27/%3E%3C/svg%3E");
+    background-position: right var(--hub-input-padding-x) center;
+    background-size: 16px 12px;
+}
+
+.form-control-sm,
+.form-select-sm {
+    padding: .55rem .75rem;
+    border-radius: var(--hub-radius-sm);
+    font-size: .95rem;
+}
+
+.form-control-lg,
+.form-select-lg {
+    padding: .825rem 1.5rem;
+    border-radius: var(--hub-radius-lg);
+    font-size: 1.15rem;
+}
+
+.input-group-text {
+    border: 1px solid var(--hub-input-border-color);
+    border-radius: var(--hub-radius);
+    background-color: var(--hub-gray-100);
+    color: var(--hub-gray-700);
+    font-size: var(--hub-input-font-size);
+    font-weight: var(--hub-fw-medium);
+}
+
+.form-check {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 .75rem;
+    min-height: var(--hub-check-size);
+    padding-left: 0;
+}
+
+.form-check .form-check-input {
+    float: none;
+    margin: 0;
+}
+
+.form-check > .form-text,
+.form-check > .invalid-feedback,
+.form-check > .valid-feedback {
+    flex-basis: 100%;
+}
+
+.form-check-inline {
+    display: inline-flex;
+    margin-right: 1.25rem;
+}
+
+.form-check-input {
+    width: var(--hub-check-size);
+    height: var(--hub-check-size);
+    flex: 0 0 auto;
+    border: 1px solid var(--hub-input-border-color);
+    background-color: var(--hub-surface);
+    background-size: 60% 60%;
+    cursor: pointer;
+}
+
+.form-check-input[type="checkbox"] {
+    border-radius: .45em;
+}
+
+.form-check-input:checked,
+.form-check-input[type="checkbox"]:indeterminate {
+    border-color: var(--hub-primary);
+    background-color: var(--hub-primary);
+}
+
+.form-check-input:focus {
+    border-color: var(--hub-input-focus-border-color);
+    box-shadow: none;
+}
+
+.form-check-input:focus-visible {
+    box-shadow: var(--hub-focus-ring);
+}
+
+.form-switch {
+    padding-left: 0;
+}
+
+.form-switch .form-check-input {
+    width: calc(var(--hub-check-size) * 1.75);
+    margin-left: 0;
+    border-radius: 3.25rem;
+    background-size: contain;
+}
+
+.form-check-label {
+    color: var(--hub-gray-500);
+    cursor: pointer;
+}
+
+.form-text {
+    margin-top: .5rem;
+    color: var(--hub-text-muted);
+    font-size: .95rem;
+}
+
+.invalid-feedback {
+    color: var(--hub-danger);
+}
+
+.is-invalid,
+.was-validated .form-control:invalid {
+    border-color: var(--hub-danger) !important;
+}
+
+/* ── Components: dropdowns ─────────────────────────────────────────────── */
+
+.dropdown-menu {
+    --bs-dropdown-padding-x: 0;
+    --bs-dropdown-padding-y: 1rem;
+    --bs-dropdown-font-size: 1rem;
+    --bs-dropdown-color: var(--hub-gray-900);
+    --bs-dropdown-bg: var(--hub-dropdown-bg);
+    --bs-dropdown-border-width: 0;
+    --bs-dropdown-border-radius: var(--hub-radius);
+    --bs-dropdown-inner-border-radius: var(--hub-radius);
+    --bs-dropdown-box-shadow: var(--hub-shadow-dropdown);
+    --bs-dropdown-divider-bg: var(--hub-border-color);
+    --bs-dropdown-divider-margin-y: .75rem;
+    --bs-dropdown-link-color: var(--hub-gray-900);
+    --bs-dropdown-link-hover-color: var(--hub-primary);
+    --bs-dropdown-link-hover-bg: var(--hub-gray-100);
+    --bs-dropdown-link-active-color: var(--hub-primary);
+    --bs-dropdown-link-active-bg: var(--hub-gray-100);
+    --bs-dropdown-item-padding-x: 1.25rem;
+    --bs-dropdown-item-padding-y: .65rem;
+    --bs-dropdown-header-color: var(--hub-text-muted);
+    --bs-dropdown-header-padding-x: 1.25rem;
+    --bs-dropdown-header-padding-y: .5rem;
+    border: 0;
+    box-shadow: var(--bs-dropdown-box-shadow);
+}
+
+/* AdminKit slides its menus in with a transform that stays when the
+   animation ends, which undoes where Popper put them: a fade instead. */
+.dropdown .dropdown-menu.show {
+    animation-name: uvl-dropdown-in;
+}
+
+@keyframes uvl-dropdown-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.dropdown-item {
+    border-radius: var(--hub-radius);
+    font-weight: var(--hub-fw-medium);
+    transition: color var(--hub-transition), background-color var(--hub-transition);
+}
+
+.dropdown-menu > .dropdown-item,
+.dropdown-menu > li > .dropdown-item {
+    width: calc(100% - 1.5rem);
+    margin: 0 .75rem;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--bs-dropdown-link-hover-bg);
+    color: var(--bs-dropdown-link-hover-color);
+}
+
+.dropdown-item.active,
+.dropdown-item:active {
+    background-color: var(--bs-dropdown-link-active-bg);
+    color: var(--bs-dropdown-link-active-color);
+}
+
+.dropdown-header {
+    font-size: .95rem;
+    font-weight: var(--hub-fw-semibold);
+    text-transform: uppercase;
+}
+
+.dropdown-divider {
+    border-top-color: var(--hub-border-color);
+    opacity: 1;
+}
+
+/* The boxes of a menu that is a little form (the format menu) read as its
+   entries, not as the muted labels of a form. */
+.dropdown-menu .form-check {
+    padding-top: .25rem;
+    padding-bottom: .25rem;
+}
+
+.dropdown-menu .form-check-label {
+    color: var(--hub-gray-900);
+    font-weight: var(--hub-fw-medium);
+}
+
+/* ── Components: dialogs ───────────────────────────────────────────────── */
+
+.modal {
+    --bs-modal-padding: 1.75rem;
+    --bs-modal-margin: .5rem;
+    --bs-modal-bg: var(--hub-surface);
+    --bs-modal-color: var(--hub-body-color);
+    --bs-modal-border-width: 0;
+    --bs-modal-border-radius: var(--hub-radius);
+    --bs-modal-inner-border-radius: var(--hub-radius);
+    --bs-modal-box-shadow: var(--hub-shadow-modal);
+    --bs-modal-header-padding: 1.75rem;
+    --bs-modal-header-border-color: var(--hub-border-color);
+    --bs-modal-header-border-width: 1px;
+    --bs-modal-footer-border-color: var(--hub-border-color);
+    --bs-modal-footer-border-width: 1px;
+    --bs-modal-title-line-height: 1.5;
+}
+
+/* Nearly the whole width on a phone, a margin from 576px. */
+@media (min-width: 576px) {
+    .modal {
+        --bs-modal-margin: 1.75rem;
+    }
+}
+
+.modal-content {
+    box-shadow: var(--bs-modal-box-shadow);
+}
+
+.modal-header .btn-close {
+    width: 2.75rem;
+    height: 2.75rem;
+    /* In the header's flow, as uvlhub.io's close button is: it sets the
+       header's height, and the title sits in its middle. */
+    margin: 0 0 0 auto;
+    padding: 0;
+    background-size: .85rem;
+}
+
+.modal-title {
+    color: var(--hub-heading-color);
+    font-size: 1.15rem;
+    font-weight: var(--hub-fw-semibold);
+}
+
+.modal-backdrop {
+    --bs-backdrop-bg: #000;
+    --bs-backdrop-opacity: .4;
+}
+
+.modal-footer {
+    padding: 1.5rem 1.75rem;
+}
+
+/* ── Components: tabs, pills, breadcrumbs, pagination ─────────────────── */
+
+.nav-tabs {
+    --bs-nav-tabs-border-color: var(--hub-border-color);
+    --bs-nav-tabs-border-radius: var(--hub-radius);
+    --bs-nav-tabs-link-hover-border-color: var(--hub-border-color) var(--hub-border-color) var(--hub-border-color);
+    --bs-nav-tabs-link-active-color: var(--hub-gray-900);
+    --bs-nav-tabs-link-active-bg: var(--hub-surface);
+    --bs-nav-tabs-link-active-border-color: var(--hub-border-color) var(--hub-border-color) var(--hub-surface);
+    --bs-nav-link-color: var(--hub-primary);
+    --bs-nav-link-hover-color: var(--hub-primary-active);
+    --bs-nav-link-padding-x: 1rem;
+    --bs-nav-link-padding-y: .5rem;
+    --bs-nav-link-font-size: 1rem;
+}
+
+.nav-pills {
+    --bs-nav-pills-border-radius: var(--hub-radius);
+    --bs-nav-pills-link-active-color: var(--hub-primary-inverse);
+    --bs-nav-pills-link-active-bg: var(--hub-primary);
+    --bs-nav-link-color: var(--hub-gray-700);
+    --bs-nav-link-hover-color: var(--hub-primary);
+}
+
+.breadcrumb {
+    --bs-breadcrumb-margin-bottom: 1.25rem;
+    --bs-breadcrumb-font-size: 1.075rem;
+    --bs-breadcrumb-divider-color: var(--hub-gray-600);
+    --bs-breadcrumb-item-padding-x: .5rem;
+    --bs-breadcrumb-item-active-color: var(--hub-text-muted);
+    color: var(--hub-text-muted);
+    font-weight: var(--hub-fw-medium);
+}
+
+.breadcrumb-item a {
+    color: var(--hub-link);
+}
+
+/* The shell's place for it (hub_shell/app.html), 1rem above the content. */
+.hub-breadcrumb {
+    margin-bottom: 1rem;
+}
+
+.hub-breadcrumb .breadcrumb {
+    margin-bottom: 0;
+}
+
+.pagination {
+    --bs-pagination-padding-x: .5rem;
+    --bs-pagination-padding-y: .375rem;
+    --bs-pagination-font-size: 1.075rem;
+    --bs-pagination-color: var(--hub-gray-700);
+    --bs-pagination-bg: transparent;
+    --bs-pagination-border-width: 0;
+    --bs-pagination-border-radius: var(--hub-radius);
+    --bs-pagination-hover-color: var(--hub-primary);
+    --bs-pagination-hover-bg: var(--hub-gray-100);
+    --bs-pagination-focus-color: var(--hub-primary);
+    --bs-pagination-focus-bg: var(--hub-gray-100);
+    --bs-pagination-focus-box-shadow: var(--hub-focus-ring);
+    --bs-pagination-active-color: var(--hub-primary-inverse);
+    --bs-pagination-active-bg: var(--hub-primary);
+    --bs-pagination-active-border-color: var(--hub-primary);
+    --bs-pagination-disabled-color: var(--hub-gray-400);
+    --bs-pagination-disabled-bg: transparent;
+    gap: .25rem;
+}
+
+.page-link {
+    min-width: 2.5rem;
+    border-radius: var(--hub-radius) !important;
+    text-align: center;
+}
+
+.list-group {
+    --bs-list-group-color: var(--hub-body-color);
+    --bs-list-group-bg: var(--hub-surface);
+    --bs-list-group-border-color: var(--hub-border-color);
+    --bs-list-group-border-radius: var(--hub-radius);
+    --bs-list-group-action-hover-color: var(--hub-primary);
+    --bs-list-group-action-hover-bg: var(--hub-gray-100);
+    --bs-list-group-active-color: var(--hub-primary-inverse);
+    --bs-list-group-active-bg: var(--hub-primary);
+    --bs-list-group-active-border-color: var(--hub-primary);
+}
+
+.progress {
+    --bs-progress-bg: var(--hub-gray-200);
+    --bs-progress-bar-bg: var(--hub-primary);
+    --bs-progress-border-radius: var(--hub-radius);
+}
+
+/* ── Components: tables ────────────────────────────────────────────────── */
+
+.table {
+    --bs-table-color: var(--hub-body-color);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--hub-border-color);
+    --bs-table-striped-bg: var(--hub-gray-100);
+    --bs-table-hover-bg: var(--hub-gray-100);
+    --bs-table-active-bg: var(--hub-gray-100);
+    border-color: var(--hub-border-color);
+}
+
+.table > :not(caption) > * > * {
+    padding: .75rem;
+    border-bottom-width: 0;
+}
+
+/* A table's head in small muted capitals, as uvlhub.io draws its lists.
+   A head in one of Bootstrap's colours (table-light, table-dark) is a band
+   of plain words instead, as uvlhub.io's profile draws its datasets. */
+.table > thead > tr > th,
+.table > thead > tr > td {
+    color: var(--hub-text-muted);
+    font-size: .95rem;
+    font-weight: var(--hub-fw-semibold);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.table > thead:is(.table-light, .table-dark) > tr > :is(th, td),
+.table > thead > tr:is(.table-light, .table-dark) > :is(th, td) {
+    color: var(--bs-table-color);
+    font-size: inherit;
+    font-weight: inherit;
+    text-transform: none;
+}
+
+.table-light {
+    --bs-table-color: var(--hub-body-color);
+    --bs-table-bg: var(--hub-gray-100);
+    --bs-table-border-color: var(--hub-border-color);
+}
+
+.table > thead > tr,
+.table > tbody > tr {
+    border-bottom: 1px dashed var(--hub-border-color);
+}
+
+.table > tbody > tr:last-child {
+    border-bottom: 0;
+}
+
+.table > :not(:first-child) {
+    border-top: 0;
+}
+
+.table-bordered > :not(caption) > * > * {
+    border-width: 1px;
+}
+
+/* ── Components: alerts and tooltips ───────────────────────────────────── */
+
+.alert {
+    --bs-alert-border-radius: var(--hub-radius);
+    --bs-alert-padding-x: 1.25rem;
+    --bs-alert-padding-y: 1rem;
+    border: 1px dashed;
+}
+
+.alert-primary { --bs-alert-color: var(--hub-primary); --bs-alert-bg: var(--hub-primary-light); --bs-alert-border-color: var(--hub-primary); }
+.alert-success { --bs-alert-color: var(--hub-success-text); --bs-alert-bg: var(--hub-success-light); --bs-alert-border-color: var(--hub-success); }
+.alert-info { --bs-alert-color: var(--hub-info); --bs-alert-bg: var(--hub-info-light); --bs-alert-border-color: var(--hub-info); }
+.alert-warning { --bs-alert-color: var(--hub-warning-text); --bs-alert-bg: var(--hub-warning-light); --bs-alert-border-color: var(--hub-warning); }
+.alert-danger { --bs-alert-color: var(--hub-danger-active); --bs-alert-bg: var(--hub-danger-light); --bs-alert-border-color: var(--hub-danger); }
+.alert-secondary,
+.alert-light { --bs-alert-color: var(--hub-gray-800); --bs-alert-bg: var(--hub-gray-100); --bs-alert-border-color: var(--hub-gray-300); }
+.alert-dark { --bs-alert-color: #fff; --bs-alert-bg: var(--hub-dark); --bs-alert-border-color: var(--hub-dark); }
+
+.alert .alert-link {
+    color: inherit;
+    font-weight: var(--hub-fw-semibold);
+}
+
+.tooltip {
+    --bs-tooltip-bg: var(--hub-surface);
+    --bs-tooltip-color: var(--hub-gray-800);
+    --bs-tooltip-font-size: 1rem;
+    --bs-tooltip-padding-x: 1rem;
+    --bs-tooltip-padding-y: .75rem;
+    --bs-tooltip-border-radius: var(--hub-radius);
+    --bs-tooltip-opacity: 1;
+}
+
+.tooltip-inner {
+    box-shadow: var(--hub-shadow-tooltip);
+}
+
+.popover {
+    --bs-popover-bg: var(--hub-surface);
+    --bs-popover-border-width: 0;
+    --bs-popover-border-radius: var(--hub-radius);
+    --bs-popover-box-shadow: var(--hub-shadow-dropdown);
+    --bs-popover-header-bg: var(--hub-surface);
+    --bs-popover-header-color: var(--hub-heading-color);
+    --bs-popover-body-color: var(--hub-body-color);
+    box-shadow: var(--bs-popover-box-shadow);
+}
+
+/* ── The DOI pill (dataset, explore) ──────────────────────────────────── */
+
+.doi-pill-label { background: var(--hub-doi-label-bg); }
+
+/* In the hub's colours, over the blue dataset's stylesheet paints it, which
+   loads after this file. */
+.hub-body .doi-pill-value { background: var(--hub-doi-value-bg); }
+
+/* ── Pages: the home page (public's public/index.html) ────────────────── */
+
+/* public's two columns (its home.css, which loads after this file), the
+   top datasets and the cards beside them, laid out as uvlhub.io's col-xl-8
+   and col-xl-4: the grid's gutter between them, and one under the other
+   below 1200px. */
+.hub-content .home-columns {
+    --home-columns: minmax(0, calc((100% + var(--hub-grid-gutter)) * 2 / 3 - var(--hub-grid-gutter))) minmax(0, 1fr);
+    gap: var(--hub-grid-gutter);
+    max-width: none;
+    padding-inline: 0;
+}
+
+@media (max-width: 1199.98px) {
+    .hub-content .home-columns {
+        --home-columns: minmax(0, 1fr);
+    }
+}
+
+/* The cards of the side column, the product's and the ones features put
+   there (statistics' counters, citation's), a step apart as on uvlhub.io,
+   from the top of the column. */
+.hub-content .home-columns__aside {
+    gap: var(--hub-card-gap);
+    padding-block: 0;
+}
+
+.hub-content .home-columns__aside .card {
+    margin-bottom: 0 !important;
+}
+
+/* What follows the top datasets (dataset's dataset.home.actions slot)
+   comes a card's gap after the last one, as the cards follow each other. */
+.hub-content .datasets-home-list {
+    margin-bottom: var(--hub-card-gap);
+}
+
+/* explore's "Explore more datasets" in that slot: uvlhub.io's magnifier,
+   20px whatever the root, so 24px of feather's box, close to the words.
+   The box makes the button as tall as uvlhub.io's, 46px (45px on a phone),
+   and the gap as wide, 221px in all. */
+.hub-content .datasets-home-explore {
+    gap: .3rem;
+}
+
+.hub-content .datasets-home-explore svg {
+    width: 24px;
+    height: 24px;
+}
+
+/* ── Pages: the citation dialog (cites.html) ──────────────────────────── */
+
+.citation {
+    margin-bottom: 0;
+    padding: .75rem;
+    border-radius: var(--hub-radius);
+    background-color: var(--hub-gray-100);
+    color: var(--hub-gray-900);
+    font-family: var(--hub-font-mono);
+    font-size: 1rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.citation-label {
+    margin: 0;
+    color: var(--hub-heading-color);
+    font-size: 1.075rem;
+    font-weight: var(--hub-fw-semibold);
+}
+
+/* ── Pages: the team page (team's team/list.html and team/detail.html) ── */
+
+/* team draws each role as a header (its logo, name, description and
+   website) followed by its members, all of them siblings in one container.
+   uvlhub.io draws each organisation as a card, three to a row: the logo,
+   the name, the description, the people, and the website in a footer,
+   every footer of a row at the same height. Here the container is a grid
+   of bands of five rows (logo, name, description, people, website) and a
+   gap: each header is the card, spanning its band's five rows as a
+   subgrid, and its members sit on the fourth row of the same column, over
+   the card. One column on a phone, two from 768px, three from 992px, as
+   uvlhub.io's. Each role finds its column and band from its place among
+   the headers, set below for up to twelve organisations. */
+.hub-content .container.section:has(> .team-group) {
+    --team-cols: 1;
+    display: grid;
+    grid-template-columns: repeat(var(--team-cols), minmax(0, 1fr));
+    grid-auto-rows: auto auto auto auto auto var(--hub-grid-gutter);
+    column-gap: var(--hub-grid-gutter);
+    max-width: none;
+    padding: 0;
+}
+
+@media (min-width: 768px) {
+    .hub-content .container.section:has(> .team-group) {
+        --team-cols: 2;
+    }
+}
+
+@media (min-width: 992px) {
+    .hub-content .container.section:has(> .team-group) {
+        --team-cols: 3;
+    }
+}
+
+.team-group:nth-of-type(1), .team-group:nth-of-type(1) + .member-grid { --team-i: 0; }
+.team-group:nth-of-type(2), .team-group:nth-of-type(2) + .member-grid { --team-i: 1; }
+.team-group:nth-of-type(3), .team-group:nth-of-type(3) + .member-grid { --team-i: 2; }
+.team-group:nth-of-type(4), .team-group:nth-of-type(4) + .member-grid { --team-i: 3; }
+.team-group:nth-of-type(5), .team-group:nth-of-type(5) + .member-grid { --team-i: 4; }
+.team-group:nth-of-type(6), .team-group:nth-of-type(6) + .member-grid { --team-i: 5; }
+.team-group:nth-of-type(7), .team-group:nth-of-type(7) + .member-grid { --team-i: 6; }
+.team-group:nth-of-type(8), .team-group:nth-of-type(8) + .member-grid { --team-i: 7; }
+.team-group:nth-of-type(9), .team-group:nth-of-type(9) + .member-grid { --team-i: 8; }
+.team-group:nth-of-type(10), .team-group:nth-of-type(10) + .member-grid { --team-i: 9; }
+.team-group:nth-of-type(11), .team-group:nth-of-type(11) + .member-grid { --team-i: 10; }
+.team-group:nth-of-type(12), .team-group:nth-of-type(12) + .member-grid { --team-i: 11; }
+
+.hub-content .team-group,
+.hub-content .team-group + .member-grid {
+    --team-row: calc(round(down, var(--team-i) / var(--team-cols)) * 6 + 1);
+    grid-column: calc(mod(var(--team-i), var(--team-cols)) + 1);
+}
+
+/* The card. */
+.hub-content .team-group {
+    display: grid;
+    grid-row: var(--team-row) / span 5;
+    grid-template-rows: subgrid;
+    padding: 1.5rem;
+    border: 1px solid var(--hub-card-border-color);
+    border-radius: var(--hub-radius-lg);
+    background: var(--hub-surface);
+    box-shadow: var(--hub-shadow-card);
+}
+
+.team-group__body {
+    display: contents;
+}
+
+/* The logo, in a frame 100px high, a step above the name. */
+.team-group > .team-group__logo-link,
+.team-group > .team-group__logo {
+    grid-row: 1;
+    display: block;
+    margin-bottom: 1.5rem;
+}
+
+.team-group__logo {
+    box-sizing: border-box;
+    width: 100%;
+    height: calc(100px + 2rem);
+    padding: 1rem;
+    object-fit: contain;
+    object-position: center;
+}
+
+.hub-content .team-group .section-title {
+    grid-row: 2;
+    margin: 0 0 .5rem;
+    color: var(--hub-heading-color);
+    font-size: var(--hub-card-title-size);
+    font-weight: var(--hub-fw-medium);
+    line-height: 1.2;
+}
+
+.team-group__description {
+    grid-row: 3;
+    margin: 0;
+}
+
+/* The website, in the card's footer: a hairline across the card's body,
+   the address inset as a card footer's. */
+.hub-content .team-group__website {
+    grid-row: 5;
+    display: block;
+    padding: 1.5rem 2.25rem;
+    border-top: 1px solid var(--hub-card-border-color);
+}
+
+/* The people of the organisation, on the card between its description and
+   its footer, lined up with the card's text. */
+.hub-content .team-group + .member-grid {
+    grid-row: calc(var(--team-row) + 3);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem calc(1.5rem + 1px) 0;
+}
+
+.member-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.member-card__link {
+    flex: none;
+}
+
+.member-card__photo,
+.member-card__placeholder {
+    display: block;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.member-card__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--hub-primary-light);
+    color: var(--hub-primary);
+    font-size: 1.5rem;
+    font-weight: var(--hub-fw-semibold);
+}
+
+.member-card__overlay {
+    min-width: 0;
+}
+
+.hub-content .member-card__name {
+    margin: 0;
+    color: var(--hub-heading-color);
+    font-size: 1rem;
+    font-weight: var(--hub-fw-semibold);
+    line-height: 1.5;
+}
+
+.member-card__role {
+    margin: 0;
+    color: var(--hub-text-muted);
+}
+
+.member-card__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 .75rem;
+}
+
+/* A member's own page: the photo and what team says about them, in a card. */
+.hub-content .member-detail {
+    max-width: none;
+    padding: var(--hub-card-padding-y) var(--hub-card-padding-x);
+    border: 1px solid var(--hub-card-border-color);
+    border-radius: var(--hub-radius-lg);
+    background: var(--hub-surface);
+    box-shadow: var(--hub-shadow-card);
+}
+
+.member-detail__photo {
+    display: block;
+    width: 120px;
+    height: 120px;
+    margin-bottom: 1.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.member-roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.5rem;
+}
+
+.member-roles .badge {
+    background: var(--hub-gray-200);
+    color: var(--hub-gray-800);
+}
+
+.hub-content .member-detail .section-title {
+    margin: 1.5rem 0 1rem;
+    color: var(--hub-heading-color);
+    font-size: var(--hub-card-title-size);
+    font-weight: var(--hub-fw-medium);
+}
+
+.member-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
+.member-contact {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.member-contact__icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--hub-text-muted);
+}
+
+.member-contact__label {
+    color: var(--hub-text-muted);
+}
+
+/* Rules features still take from the shell, which each hub carried in its
+ * own stylesheet before the shell was a feature. Each block names the
+ * features that use it. It goes rule by rule as each feature carries its
+ * own, and the file with the last of them.
+ */
+
+/* ── Skeleton placeholders (dataset, explore, factlabel, generator, hubfile)
+   The shimmer of the loading states of the home page, the explore results
+   and the dataset workbench. ─────────────────────────────────────────────── */
+
+@keyframes skeleton-shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.06) 25%,
+        rgba(0, 0, 0, 0.12) 37%,
+        rgba(0, 0, 0, 0.06) 63%
+    );
+    background-size: 400% 100%;
+    animation: skeleton-shimmer 1.6s ease infinite;
+    border-radius: 6px;
+    color: transparent !important;
+    pointer-events: none;
+    user-select: none;
+}
+
+.skeleton-line { display: block; height: 12px; width: 100%; margin-bottom: 0.5rem; }
+.skeleton-line.sm { height: 10px; }
+.skeleton-line.lg { height: 18px; }
+.skeleton-line.xl { height: 28px; }
+.skeleton-block { display: block; width: 100%; }
+.skeleton-circle { border-radius: 50%; }
+
+/* Fade-in once real content replaces the skeleton. */
+.skeleton-fade-in {
+    animation: skeleton-fade-in 0.25s ease-out both;
+}
+
+@keyframes skeleton-fade-in {
+    from { opacity: 0; transform: translateY(2px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ── DOI pill (dataset, explore)
+   Zenodo-style split pill: black "DOI" label on the left, blue gradient
+   value on the right. ───────────────────────────────────────────────────── */
+
+.doi-pill {
+    font-family: monospace;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    height: 35px;
+}
+
+.doi-pill-label,
+.doi-pill-value {
+    display: inline-flex;
+    align-items: center;
+}
+
+.doi-pill-label {
+    background: #18181b;
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.doi-pill-value {
+    background: linear-gradient(90deg, #2176bd 0%, #2980b9 100%);
+    color: #fff;
+    text-decoration: none;
+    transition: filter 0.15s ease;
+}
+
+.doi-pill-value:hover {
+    filter: brightness(1.08);
+    color: #fff;
+}
+
+/* ── Explore filters (explore) ──────────────────────────────────────────── */
+
+.filter-spacing {
+    margin-bottom: 1.75rem !important;
+}
+
+/* Keep the filters panel inside the viewport and let it scroll on its own,
+   so long filter lists don't force scrolling the whole page. */
+#filters-panel .card-body {
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+}
+
+.filter-sublabel {
+    margin-bottom: 0.03rem !important;
+}
+
+.filter-main-label {
+    margin-bottom: 0.05rem !important;
+}
+
+/* ── Uploaded file badge (hubfile) ──────────────────────────────────────── */
+
+.dropzone-file-success .badge {
+    color: #fff !important;
+}
+
+/* ── TinyMCE (dataset)
+   The editor's upgrade banner. ──────────────────────────────────────────── */
+
+.tox-promotion {
+    display: none !important;
+}
+
+/* ── The monolith's smaller sizes (dataset, explore, hubfile, rating,
+   statistics). fs-7, fs-8 and fs-9 are not Bootstrap's: the templates
+   ported from uvlhub.io still write them. Each goes once those features
+   write Bootstrap's own (small, fs-6). ─────────────────────────────────── */
+
+.fs-7 { font-size: .95rem !important; }
+.fs-8 { font-size: .85rem !important; }
+.fs-9 { font-size: .75rem !important; }
+
+/* ── Spacing steps 6 to 10 (dataset, explore, hubfile, statistics)
+   Bootstrap's scale stops at 5. The templates ported from uvlhub.io write
+   the steps above it in uvlhub.io's scale, a quarter rem apart from 1.5rem
+   (p-6, g-6, mb-10...), and AdminKit's build gives 6 and 7 a scale of its
+   own (4.5rem and 6rem), which split the words of statistics' counters.
+   These are uvlhub.io's steps, also from lg (px-lg-10). Steps 1 to 5 stay
+   Bootstrap's. Each goes once those features write Bootstrap's steps. ── */
+
+.m-6 { margin: 1.5rem !important; }
+.mt-6 { margin-top: 1.5rem !important; }
+.me-6 { margin-right: 1.5rem !important; }
+.mb-6 { margin-bottom: 1.5rem !important; }
+.ms-6 { margin-left: 1.5rem !important; }
+.mx-6 { margin-right: 1.5rem !important; margin-left: 1.5rem !important; }
+.my-6 { margin-top: 1.5rem !important; margin-bottom: 1.5rem !important; }
+.p-6 { padding: 1.5rem !important; }
+.pt-6 { padding-top: 1.5rem !important; }
+.pe-6 { padding-right: 1.5rem !important; }
+.pb-6 { padding-bottom: 1.5rem !important; }
+.ps-6 { padding-left: 1.5rem !important; }
+.px-6 { padding-right: 1.5rem !important; padding-left: 1.5rem !important; }
+.py-6 { padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
+.gap-6 { gap: 1.5rem !important; }
+.g-6, .gx-6 { --bs-gutter-x: 1.5rem; }
+.g-6, .gy-6 { --bs-gutter-y: 1.5rem; }
+.m-7 { margin: 1.75rem !important; }
+.mt-7 { margin-top: 1.75rem !important; }
+.me-7 { margin-right: 1.75rem !important; }
+.mb-7 { margin-bottom: 1.75rem !important; }
+.ms-7 { margin-left: 1.75rem !important; }
+.mx-7 { margin-right: 1.75rem !important; margin-left: 1.75rem !important; }
+.my-7 { margin-top: 1.75rem !important; margin-bottom: 1.75rem !important; }
+.p-7 { padding: 1.75rem !important; }
+.pt-7 { padding-top: 1.75rem !important; }
+.pe-7 { padding-right: 1.75rem !important; }
+.pb-7 { padding-bottom: 1.75rem !important; }
+.ps-7 { padding-left: 1.75rem !important; }
+.px-7 { padding-right: 1.75rem !important; padding-left: 1.75rem !important; }
+.py-7 { padding-top: 1.75rem !important; padding-bottom: 1.75rem !important; }
+.gap-7 { gap: 1.75rem !important; }
+.g-7, .gx-7 { --bs-gutter-x: 1.75rem; }
+.g-7, .gy-7 { --bs-gutter-y: 1.75rem; }
+.m-8 { margin: 2rem !important; }
+.mt-8 { margin-top: 2rem !important; }
+.me-8 { margin-right: 2rem !important; }
+.mb-8 { margin-bottom: 2rem !important; }
+.ms-8 { margin-left: 2rem !important; }
+.mx-8 { margin-right: 2rem !important; margin-left: 2rem !important; }
+.my-8 { margin-top: 2rem !important; margin-bottom: 2rem !important; }
+.p-8 { padding: 2rem !important; }
+.pt-8 { padding-top: 2rem !important; }
+.pe-8 { padding-right: 2rem !important; }
+.pb-8 { padding-bottom: 2rem !important; }
+.ps-8 { padding-left: 2rem !important; }
+.px-8 { padding-right: 2rem !important; padding-left: 2rem !important; }
+.py-8 { padding-top: 2rem !important; padding-bottom: 2rem !important; }
+.gap-8 { gap: 2rem !important; }
+.g-8, .gx-8 { --bs-gutter-x: 2rem; }
+.g-8, .gy-8 { --bs-gutter-y: 2rem; }
+.m-9 { margin: 2.25rem !important; }
+.mt-9 { margin-top: 2.25rem !important; }
+.me-9 { margin-right: 2.25rem !important; }
+.mb-9 { margin-bottom: 2.25rem !important; }
+.ms-9 { margin-left: 2.25rem !important; }
+.mx-9 { margin-right: 2.25rem !important; margin-left: 2.25rem !important; }
+.my-9 { margin-top: 2.25rem !important; margin-bottom: 2.25rem !important; }
+.p-9 { padding: 2.25rem !important; }
+.pt-9 { padding-top: 2.25rem !important; }
+.pe-9 { padding-right: 2.25rem !important; }
+.pb-9 { padding-bottom: 2.25rem !important; }
+.ps-9 { padding-left: 2.25rem !important; }
+.px-9 { padding-right: 2.25rem !important; padding-left: 2.25rem !important; }
+.py-9 { padding-top: 2.25rem !important; padding-bottom: 2.25rem !important; }
+.gap-9 { gap: 2.25rem !important; }
+.g-9, .gx-9 { --bs-gutter-x: 2.25rem; }
+.g-9, .gy-9 { --bs-gutter-y: 2.25rem; }
+.m-10 { margin: 2.5rem !important; }
+.mt-10 { margin-top: 2.5rem !important; }
+.me-10 { margin-right: 2.5rem !important; }
+.mb-10 { margin-bottom: 2.5rem !important; }
+.ms-10 { margin-left: 2.5rem !important; }
+.mx-10 { margin-right: 2.5rem !important; margin-left: 2.5rem !important; }
+.my-10 { margin-top: 2.5rem !important; margin-bottom: 2.5rem !important; }
+.p-10 { padding: 2.5rem !important; }
+.pt-10 { padding-top: 2.5rem !important; }
+.pe-10 { padding-right: 2.5rem !important; }
+.pb-10 { padding-bottom: 2.5rem !important; }
+.ps-10 { padding-left: 2.5rem !important; }
+.px-10 { padding-right: 2.5rem !important; padding-left: 2.5rem !important; }
+.py-10 { padding-top: 2.5rem !important; padding-bottom: 2.5rem !important; }
+.gap-10 { gap: 2.5rem !important; }
+.g-10, .gx-10 { --bs-gutter-x: 2.5rem; }
+.g-10, .gy-10 { --bs-gutter-y: 2.5rem; }
+
+@media (min-width: 992px) {
+    .m-lg-6 { margin: 1.5rem !important; }
+    .mt-lg-6 { margin-top: 1.5rem !important; }
+    .me-lg-6 { margin-right: 1.5rem !important; }
+    .mb-lg-6 { margin-bottom: 1.5rem !important; }
+    .ms-lg-6 { margin-left: 1.5rem !important; }
+    .mx-lg-6 { margin-right: 1.5rem !important; margin-left: 1.5rem !important; }
+    .my-lg-6 { margin-top: 1.5rem !important; margin-bottom: 1.5rem !important; }
+    .p-lg-6 { padding: 1.5rem !important; }
+    .pt-lg-6 { padding-top: 1.5rem !important; }
+    .pe-lg-6 { padding-right: 1.5rem !important; }
+    .pb-lg-6 { padding-bottom: 1.5rem !important; }
+    .ps-lg-6 { padding-left: 1.5rem !important; }
+    .px-lg-6 { padding-right: 1.5rem !important; padding-left: 1.5rem !important; }
+    .py-lg-6 { padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
+    .gap-lg-6 { gap: 1.5rem !important; }
+    .g-lg-6, .gx-lg-6 { --bs-gutter-x: 1.5rem; }
+    .g-lg-6, .gy-lg-6 { --bs-gutter-y: 1.5rem; }
+    .m-lg-7 { margin: 1.75rem !important; }
+    .mt-lg-7 { margin-top: 1.75rem !important; }
+    .me-lg-7 { margin-right: 1.75rem !important; }
+    .mb-lg-7 { margin-bottom: 1.75rem !important; }
+    .ms-lg-7 { margin-left: 1.75rem !important; }
+    .mx-lg-7 { margin-right: 1.75rem !important; margin-left: 1.75rem !important; }
+    .my-lg-7 { margin-top: 1.75rem !important; margin-bottom: 1.75rem !important; }
+    .p-lg-7 { padding: 1.75rem !important; }
+    .pt-lg-7 { padding-top: 1.75rem !important; }
+    .pe-lg-7 { padding-right: 1.75rem !important; }
+    .pb-lg-7 { padding-bottom: 1.75rem !important; }
+    .ps-lg-7 { padding-left: 1.75rem !important; }
+    .px-lg-7 { padding-right: 1.75rem !important; padding-left: 1.75rem !important; }
+    .py-lg-7 { padding-top: 1.75rem !important; padding-bottom: 1.75rem !important; }
+    .gap-lg-7 { gap: 1.75rem !important; }
+    .g-lg-7, .gx-lg-7 { --bs-gutter-x: 1.75rem; }
+    .g-lg-7, .gy-lg-7 { --bs-gutter-y: 1.75rem; }
+    .m-lg-8 { margin: 2rem !important; }
+    .mt-lg-8 { margin-top: 2rem !important; }
+    .me-lg-8 { margin-right: 2rem !important; }
+    .mb-lg-8 { margin-bottom: 2rem !important; }
+    .ms-lg-8 { margin-left: 2rem !important; }
+    .mx-lg-8 { margin-right: 2rem !important; margin-left: 2rem !important; }
+    .my-lg-8 { margin-top: 2rem !important; margin-bottom: 2rem !important; }
+    .p-lg-8 { padding: 2rem !important; }
+    .pt-lg-8 { padding-top: 2rem !important; }
+    .pe-lg-8 { padding-right: 2rem !important; }
+    .pb-lg-8 { padding-bottom: 2rem !important; }
+    .ps-lg-8 { padding-left: 2rem !important; }
+    .px-lg-8 { padding-right: 2rem !important; padding-left: 2rem !important; }
+    .py-lg-8 { padding-top: 2rem !important; padding-bottom: 2rem !important; }
+    .gap-lg-8 { gap: 2rem !important; }
+    .g-lg-8, .gx-lg-8 { --bs-gutter-x: 2rem; }
+    .g-lg-8, .gy-lg-8 { --bs-gutter-y: 2rem; }
+    .m-lg-9 { margin: 2.25rem !important; }
+    .mt-lg-9 { margin-top: 2.25rem !important; }
+    .me-lg-9 { margin-right: 2.25rem !important; }
+    .mb-lg-9 { margin-bottom: 2.25rem !important; }
+    .ms-lg-9 { margin-left: 2.25rem !important; }
+    .mx-lg-9 { margin-right: 2.25rem !important; margin-left: 2.25rem !important; }
+    .my-lg-9 { margin-top: 2.25rem !important; margin-bottom: 2.25rem !important; }
+    .p-lg-9 { padding: 2.25rem !important; }
+    .pt-lg-9 { padding-top: 2.25rem !important; }
+    .pe-lg-9 { padding-right: 2.25rem !important; }
+    .pb-lg-9 { padding-bottom: 2.25rem !important; }
+    .ps-lg-9 { padding-left: 2.25rem !important; }
+    .px-lg-9 { padding-right: 2.25rem !important; padding-left: 2.25rem !important; }
+    .py-lg-9 { padding-top: 2.25rem !important; padding-bottom: 2.25rem !important; }
+    .gap-lg-9 { gap: 2.25rem !important; }
+    .g-lg-9, .gx-lg-9 { --bs-gutter-x: 2.25rem; }
+    .g-lg-9, .gy-lg-9 { --bs-gutter-y: 2.25rem; }
+    .m-lg-10 { margin: 2.5rem !important; }
+    .mt-lg-10 { margin-top: 2.5rem !important; }
+    .me-lg-10 { margin-right: 2.5rem !important; }
+    .mb-lg-10 { margin-bottom: 2.5rem !important; }
+    .ms-lg-10 { margin-left: 2.5rem !important; }
+    .mx-lg-10 { margin-right: 2.5rem !important; margin-left: 2.5rem !important; }
+    .my-lg-10 { margin-top: 2.5rem !important; margin-bottom: 2.5rem !important; }
+    .p-lg-10 { padding: 2.5rem !important; }
+    .pt-lg-10 { padding-top: 2.5rem !important; }
+    .pe-lg-10 { padding-right: 2.5rem !important; }
+    .pb-lg-10 { padding-bottom: 2.5rem !important; }
+    .ps-lg-10 { padding-left: 2.5rem !important; }
+    .px-lg-10 { padding-right: 2.5rem !important; padding-left: 2.5rem !important; }
+    .py-lg-10 { padding-top: 2.5rem !important; padding-bottom: 2.5rem !important; }
+    .gap-lg-10 { gap: 2.5rem !important; }
+    .g-lg-10, .gx-lg-10 { --bs-gutter-x: 2.5rem; }
+    .g-lg-10, .gy-lg-10 { --bs-gutter-y: 2.5rem; }
+}
+

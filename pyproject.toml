@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_hub_shell"
-version = "0.0.1"
+version = "0.1.0"
 description = "The shell every hub of the OpenHubs line shares: the application and public layouts, the sidebar drawn from the menu registry, the header, the footer, the flashed messages and the error pages, with AdminKit's Bootstrap, Inter and the chrome's icons"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -107,7 +107,7 @@ provides = { "bootstrap" = { "kind" = "lib", "global" = "bootstrap", "version" =
 consumes = {}
 csp      = {}
 bundled  = { "@adminkit/core" = "3.3.0 MIT", "@phosphor-icons/core" = "2.1.1 MIT", "@popperjs/core" = "2.11.8 MIT", "bootstrap" = "5.2.0 MIT", "feather-icons" = "4.29.0 MIT", "inter-ui" = "4.1.1 OFL-1.1", "webpack" = "5.112.2 MIT" }
-manifest_sha256 = "b218cb958c7573acb2d310f01e99415078bb39ae508015bb3a80817949ec883d"
+manifest_sha256 = "9d89bbc5df1b786984874f776b943e7d855c759d2c61bd39cb48dbed5fe0bc07"
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 # What this feature reads from the environment, and what it falls back to.
