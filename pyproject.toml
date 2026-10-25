@@ -83,6 +83,9 @@ features = ["auth", "theme"]
 # page_shows_flash) and link its language switch, and draw the account
 # signed in (current_user) and auth's entries.
 features_manual = ["auth", "theme"]
+# The header's "Cite us!" links citation's page when the product has it
+# (has_endpoint), which the scan does not read as optional.
+features_optional = ["citation"]
 # Environment variables this feature expects to be set. The app.config
 # keys it reads and sets nowhere go to config_keys, which feature:contract
 # writes when there is one
