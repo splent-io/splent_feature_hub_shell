@@ -1,0 +1,22 @@
+{#- The page for a screen the account cannot open, which role_required
+    answers from every feature and the framework renders by name: in the
+    application shell, so the account keeps its sidebar and everything it
+    can still do, with the words of the framework's own page. A product
+    that ships a 403.html of its own draws that one instead. -#}
+{% extends shell('app') %}
+
+{% block title %}{{ _('Access denied') }}{% endblock %}
+
+{% block head %}{{ super() }}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="splent-error text-center py-4">
+    <p class="display-4 fw-bold mb-2" aria-hidden="true">403</p>
+    <h1 class="h3 mb-3">{{ _('Access denied') }}</h1>
+    <p class="text-muted mb-4">
+        {%- if current_user.is_anonymous %}{{ _('Sign in with an account that can open this screen.') }}
+        {%- else %}{{ _('Your account cannot open this screen.') }}{% endif -%}
+    </p>
+    <a href="/" class="btn btn-primary">{{ _('Back to the site') }}</a>
+</div>
+{% endblock %}

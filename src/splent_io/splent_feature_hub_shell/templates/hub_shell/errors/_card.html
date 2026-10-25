@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="{{ html_lang | default('en') }}">
+{#- The hub's pages for the errors no feature answers (400.html, 401.html,
+    500.html, which the framework renders by name): a card in the middle of
+    the screen, as uvlhub.io draws them, without the shell. An error page
+    must render whatever failed, so it asks for nothing but the shell's
+    error stylesheet (hub_shell_error.css), which dresses theme's 404 the
+    same way: the markup is the one of theme's errors/404.html, and the
+    colours are theme's tokens when theme could still give them. A page
+    extends it and fills the blocks title, code, heading, text and action. -#}
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    {# No canonical, and no indexing: an error page is not a page. #}
+    <meta name="robots" content="noindex, nofollow">
+    {% if site is defined %}
+    {% for icon in site.icons %}
+    <link rel="{{ icon.rel }}" type="{{ icon.type }}"{% if icon.sizes %} sizes="{{ icon.sizes }}"{% endif %} href="{{ url_for('static', filename=icon.file) }}">
+    {% endfor %}
+    {% endif %}
+    <title>{% block title %}{% endblock %} · {{ config.SITE_NAME or SPLENT_APP }}</title>
+    {% if theme_tokens_css is defined %}<style nonce="{{ csp_nonce() }}">{{ theme_tokens_css | safe }}</style>{% endif %}
+    <link rel="stylesheet" href="{{ url_for('hub_shell.assets', subfolder='dist', filename='hub_shell_error.css') }}">
+</head>
+
+<body class="hub-error-body">
+    <main class="hub-error-main">
+        <div class="error-page">
+            <p class="error-page__code" aria-hidden="true">{% block code %}{% endblock %}</p>
+            <h1 class="error-page__title">{% block heading %}{% endblock %}</h1>
+            <p class="error-page__text">{% block text %}{% endblock %}</p>
+            {# The site root, not an endpoint: a product need not install the
+               public feature, and an unresolvable endpoint here turns every
+               error page into a 500. #}
+            <a class="btn btn-primary" href="/">{% block action %}{{ _('Back to the home page') }}{% endblock %}</a>
+        </div>
+    </main>
+</body>
+
+</html>

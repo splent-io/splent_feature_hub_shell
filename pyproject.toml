@@ -5,6 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "splent_feature_hub_shell"
 version = "0.0.1"
+description = "The shell every hub of the OpenHubs line shares: the application and public layouts, the sidebar drawn from the menu registry, the header, the footer, the flashed messages and the error pages, with AdminKit's Bootstrap, Inter and the chrome's icons"
 readme = "README.md"
 requires-python = ">=3.13"
 # The license of the SPLENT catalog. COPYING.LESSER and COPYING hold its
@@ -13,7 +14,9 @@ license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-
+    # param(), which the shell reads its parameters with, came in 1.22.0,
+    # with shell(), the assets per shell and the menu registry before it.
+    "splent_framework>=1.22.0",
 ]
 
 [tool.setuptools]
@@ -46,39 +49,65 @@ exclude = ["*.tests", "*.tests.*"]
 [tool.splent]
 cli_version = "1.46.0"
 
-# ── Feature Contract ──────────────────────────────────────────────────────────
-# Declares what this feature provides to and requires from the product.
-# Used by `splent feature:check` and `splent product:derive` for validation.
+# ── Feature Contract (auto-generated) ────────────────────────────────────────
+# Run `splent feature:contract --write` to refresh it from the source.
+# A refresh keeps description, category, tags, env,
+# requires.features_manual (dependencies invisible to static analysis),
+# requires.features_optional (what the scan infers is added to it)
+# and provides.routes_manual (routes built from configuration at
+# registration time, which have no literal path to find in source).
 [tool.splent.contract]
-description = "hub_shell feature"
+description = "The shell every hub of the OpenHubs line shares: the application and public layouts (shell('app'), shell('public')), the sidebar drawn from the menu registry, the header with its search slot, the footer, the flashed messages and the 400, 401, 403, 404 and 500 pages, on theme's site object and tokens, with AdminKit's Bootstrap, Inter and the chrome's icons from npm"
+archetype = "config"
 
 [tool.splent.contract.provides]
 # Routes exposed by this feature
-routes = ["/hub_shell"]
+routes     = []
 # Blueprint names registered into Flask
 blueprints = ["hub_shell_bp"]
 # SQLAlchemy models introduced by this feature
-models = []
+models     = []
 # CLI commands added by this feature
-commands = []
+commands   = []
+hooks      = []
+services   = []
+signals    = []
+translations = []
+docker     = []
 
 [tool.splent.contract.requires]
 # Other SPLENT features this feature depends on (e.g. ["auth", "mail"])
-features = []
+features = ["auth", "theme"]
+# Invisible to the scan, which reads imports and endpoints: the layouts read
+# theme's site object, tokens and title (site, theme_tokens, site_title,
+# page_shows_flash) and link its language switch, and draw the account
+# signed in (current_user) and auth's entries.
+features_manual = ["auth", "theme"]
 # Environment variables this feature expects to be set. The app.config
 # keys it reads and sets nowhere go to config_keys, which feature:contract
 # writes when there is one
 env_vars = []
+signals  = []
 
 # ── Extension points ──────────────────────────────────────────────────────────
 # Declares what other features can override or extend via refinement.
 # See: splent feature:xray
 [tool.splent.contract.extensible]
-services = []
-templates = []
-models = []
-hooks = []
-routes = false
+services  = []
+templates = ["400.html", "401.html", "403.html", "500.html", "base_template.html", "hub_shell/app.html", "hub_shell/errors/400.html", "hub_shell/errors/401.html", "hub_shell/errors/500.html", "hub_shell/public.html"]
+models    = []
+hooks     = ["layout.anonymous_sidebar", "layout.footer", "layout.head.css", "layout.header.menu", "layout.navbar.anonymous", "layout.navbar.authenticated", "layout.navbar.items", "layout.navbar.user", "layout.scripts", "layout.sidebar.authenticated.items", "layout.sidebar.top"]
+routes    = true
+
+[tool.splent.contract.frontend]
+entries  = ["hub_shell", "hub_shell_error"]
+peers    = {}
+shell    = {}
+provides = { "bootstrap" = { "kind" = "lib", "global" = "bootstrap", "version" = "5.2.0", "from" = "@adminkit/core/dist/js/app.js" }, "bootstrap-css" = { "kind" = "css", "version" = "5.2.0", "from" = "@adminkit/core/dist/css/app.css" }, "icons" = { "kind" = "icons", "set" = "feather", "version" = "4.29.0", "from" = "@adminkit/core/dist/js/app.js" } }
+consumes = {}
+csp      = {}
+bundled  = { "@adminkit/core" = "3.3.0 MIT", "@phosphor-icons/core" = "2.1.1 MIT", "inter-ui" = "4.1.1 OFL-1.1", "webpack" = "5.112.2 MIT" }
+manifest_sha256 = "d1c80d00bcd4f8707c6a429697e03922ae3e6acd1e51a4202d965d3aee6662ae"
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 # What this feature reads from the environment, and what it falls back to.
@@ -97,4 +126,29 @@ routes = false
 # Keys ending in _HOST_PORT get the product's port offset, so two products
 # can run at once.
 [tool.splent.config]
-# HUB_SHELL_EXAMPLE = "value"
+# The hub's name, logo, tagline, icons and brand colours are theme's
+# (SITE_NAME, SITE_LOGO, SITE_TAGLINE, THEME_TOKENS); these are what theme
+# has no key for. Each is empty by default, and the shell then draws
+# nothing in its place.
+#
+# The small logo of a phone's header, where the sidebar is a drawer: a
+# path inside the product's static folder. Empty draws the site's name.
+HUB_SHELL_LOGO_COMPACT = ""
+# The year of the footer's copyright, as in "2025©".
+HUB_SHELL_FOOTER_YEAR = ""
+# Who the footer credits, after the year.
+HUB_SHELL_FOOTER_CREDITS = ""
+# The repository of the hub's source code. The footer links it, and the
+# sidebar links the release the site runs to its notes there.
+HUB_SHELL_REPOSITORY_URL = ""
+
+# ── Parameters ────────────────────────────────────────────────────────────
+# The type and limits of each key above, which product:validate checks a
+# product's value against and the framework resolves at boot: default <
+# product < environment. derivation: the product decides it, and an
+# environment that changes it is drift.
+[tool.splent.config_schema]
+HUB_SHELL_LOGO_COMPACT = { type = "str", bind = "derivation", label = "Compact logo", help = "The small logo of a phone's header, a path inside the product's static folder, like media/logos/icon.png. Empty draws the site's name." }
+HUB_SHELL_FOOTER_YEAR = { type = "str", pattern = "[0-9]{4}(-[0-9]{4})?", bind = "derivation", label = "Copyright year", help = "The year of the footer's copyright, or a span of years, as in 2025 or 2019-2025. Empty draws none." }
+HUB_SHELL_FOOTER_CREDITS = { type = "text", bind = "derivation", label = "Footer credits", help = "Who the footer credits, after the year: the organisations behind the hub. Per language as es:...|en:... if it differs." }
+HUB_SHELL_REPOSITORY_URL = { type = "url", bind = "derivation", label = "Source repository", help = "The repository of the hub's source code. The footer links it, and the sidebar links the release the site runs to its notes there (GitHub, GitLab, or a Forgejo or Gitea). Empty links neither." }

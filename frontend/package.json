@@ -6,11 +6,35 @@
     "node": "^24.22.1",
     "npm": "^11.19.1"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@adminkit/core": "3.3.0",
+    "@phosphor-icons/core": "2.1.1",
+    "inter-ui": "4.1.1"
+  },
   "splent": {
     "schema": 1,
     "entries": {
-      "hub_shell": "./js/scripts.js"
+      "hub_shell": "./js/scripts.js",
+      "hub_shell_error": "./js/error.js"
+    },
+    "provides": {
+      "bootstrap": {
+        "kind": "lib",
+        "global": "bootstrap",
+        "version": "5.2.0",
+        "from": "@adminkit/core/dist/js/app.js"
+      },
+      "bootstrap-css": {
+        "kind": "css",
+        "version": "5.2.0",
+        "from": "@adminkit/core/dist/css/app.css"
+      },
+      "icons": {
+        "kind": "icons",
+        "set": "feather",
+        "version": "4.29.0",
+        "from": "@adminkit/core/dist/js/app.js"
+      }
     }
   }
 }

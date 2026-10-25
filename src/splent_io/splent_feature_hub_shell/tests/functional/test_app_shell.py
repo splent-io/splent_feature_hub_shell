@@ -1,0 +1,203 @@
+"""The hub's application shell (hub_shell/app.html), which shell('app')
+resolves to once the shell is installed.
+
+The pages are rendered directly instead of through a route: the contract
+under test belongs to the shell, not to any one page. Rendering still needs
+a request context, since the shell reads the request to mark the current
+menu entry and calls url_for.
+"""
+
+import re
+
+import pytest
+from flask import render_template_string
+
+PAGE = (
+    "{% extends shell('app') %}"
+    "{% block title %}Rainfall readings{% endblock %}"
+    "{% block content %}<p>The readings of a station.</p>{% endblock %}"
+)
+
+
+def _render(test_app, page=PAGE, path="/", **context):
+    with test_app.test_request_context(path):
+        return render_template_string(page, **context)
+
+
+@pytest.fixture
+def params(test_app, monkeypatch):
+    """Set the shell's parameters for one test, as the boot would."""
+
+    def _set(**values):
+        for key, value in values.items():
+            monkeypatch.setitem(test_app.config, key, value)
+
+    return _set
+
+
+def test_the_shell_is_the_apps(test_app):
+    assert test_app.config["SPLENT_SHELL_APP"] == "hub_shell/app.html"
+    assert test_app.config["SPLENT_SHELL_PUBLIC"] == "hub_shell/public.html"
+
+
+def test_a_page_is_drawn_in_the_frame(test_app):
+    html = _render(test_app)
+
+    assert 'class="hub-sidebar"' in html
+    assert 'class="hub-header"' in html
+    assert 'class="hub-footer"' in html
+    assert "<p>The readings of a station.</p>" in html
+    # Its title in the band, and in <title> before the site's name.
+    assert '<h1 class="hub-page-title">Rainfall readings</h1>' in html
+    assert re.search(r"<title>Rainfall readings · [^<]+</title>", html)
+
+
+def test_the_shell_loads_adminkit_its_skin_and_its_script(test_app):
+    html = _render(test_app)
+
+    stylesheets = re.findall(r'<link rel="stylesheet" href="([^"]+)"', html)
+    scripts = re.findall(r'<script src="([^"]+)"', html)
+    # First AdminKit's Bootstrap, then the skin over it, before any feature's.
+    assert stylesheets[0].startswith("/hub_shell/dist/adminkit/css/app.css")
+    assert stylesheets[1].startswith("/hub_shell/dist/hub_shell.css")
+    assert scripts[0].startswith("/hub_shell/dist/adminkit/js/app.js")
+    assert scripts[1].startswith("/hub_shell/dist/hub_shell.bundle.js")
+    # Nothing from another site: no CDN, no Google Fonts.
+    assert not [url for url in stylesheets + scripts if "//" in url]
+
+
+def test_the_brand_is_themes(test_app):
+    """theme's tokens, and the r, g, b of its two colours, which the skin
+    reads for what Bootstrap draws translucent."""
+    with test_app.test_request_context("/"):
+        tokens = render_template_string("{{ theme_tokens | tojson }}")
+    html = _render(test_app)
+
+    assert "--brand-primary:" in html
+    assert re.search(r"--hub-brand-primary-rgb: \d+, \d+, \d+;", html)
+    assert re.search(r"--hub-brand-accent-rgb: \d+, \d+, \d+;", html)
+    # theme's font_url points at Google Fonts by default; the shell serves
+    # Inter itself and never links it.
+    assert "fonts.googleapis.com" in tokens
+    assert "fonts.googleapis.com" not in html
+
+
+def test_the_site_is_named_where_there_is_no_logo(test_app, params):
+    params(SITE_NAME="Rainfall Hub", SITE_LOGO="")
+
+    html = _render(test_app)
+
+    assert '<span class="hub-sidebar-name">Rainfall Hub</span>' in html
+    assert '<span class="hub-header-name">Rainfall Hub</span>' in html
+
+
+def test_the_logos_the_product_names(test_app, params):
+    params(
+        SITE_NAME="Rainfall Hub",
+        SITE_LOGO="media/logos/rain-dark.svg",
+        HUB_SHELL_LOGO_COMPACT="media/logos/rain.png",
+    )
+
+    html = _render(test_app)
+
+    assert re.search(
+        r'<img src="/static/media/logos/rain-dark.svg[^"]*" alt="Rainfall Hub"', html
+    )
+    assert re.search(
+        r'<img src="/static/media/logos/rain.png[^"]*" alt="Rainfall Hub" height="30"',
+        html,
+    )
+    assert "hub-sidebar-name" not in html
+
+
+def test_the_footer_credits_and_the_repository(test_app, params):
+    params(
+        HUB_SHELL_FOOTER_YEAR="2025",
+        HUB_SHELL_FOOTER_CREDITS="University of Somewhere",
+        HUB_SHELL_REPOSITORY_URL="https://github.com/example/rainfall",
+    )
+
+    html = _render(test_app)
+
+    footer = html.split('<footer class="hub-footer">', 1)[1]
+    assert '<span class="hub-footer-year">2025&copy;</span>' in footer
+    assert "<span>University of Somewhere</span>" in footer
+    assert 'href="https://github.com/example/rainfall"' in footer
+    assert "<span>Repository on GitHub</span>" in footer
+
+
+def test_the_credits_follow_the_language(test_app, params):
+    params(
+        HUB_SHELL_FOOTER_CREDITS="es:Universidad de Ninguna|en:University of Nowhere"
+    )
+
+    html = _render(test_app)
+
+    assert "<span>University of Nowhere</span>" in html
+
+
+def test_a_footer_without_parameters_says_nothing_of_its_own(test_app, params):
+    params(
+        HUB_SHELL_FOOTER_YEAR="",
+        HUB_SHELL_FOOTER_CREDITS="",
+        HUB_SHELL_REPOSITORY_URL="",
+    )
+
+    html = _render(test_app)
+
+    footer = html.split('<footer class="hub-footer">', 1)[1]
+    assert "hub-footer-year" not in footer
+    assert 'class="hub-footer-link"' not in footer
+
+
+def test_the_header_menu_draws_its_slot(test_app):
+    """Where explore puts the header's search box, with the button that opens
+    it as a drawer on a phone."""
+    from splent_framework.hooks.template_hooks import (
+        register_template_hook,
+        remove_template_hook,
+    )
+
+    def search_box():
+        return '<form class="hub-test-search" role="search"></form>'
+
+    register_template_hook("layout.header.menu", search_box)
+    try:
+        html = _render(test_app)
+    finally:
+        remove_template_hook("layout.header.menu", search_box)
+
+    menu = html.split('id="hub-header-menu">', 1)[1].split("</div>", 1)[0]
+    assert '<form class="hub-test-search" role="search"></form>' in menu
+    assert "data-hub-header-drawer-toggle" in html
+
+
+def test_the_sidebar_comes_from_the_menu_registry(test_app):
+    """auth registers Log in in the visitors' section of the registry."""
+    html = _render(test_app, path="/somewhere")
+
+    sidebar = html.split('<nav class="hub-sidebar-menu"', 1)[1].split("</nav>", 1)[0]
+    assert '<a class="sidebar-link" href="/login"' in sidebar
+    assert "Log in" in sidebar
+
+
+def test_a_visitor_logs_in_from_the_header(test_app):
+    html = _render(test_app)
+
+    header = html.split('<header class="hub-header">', 1)[1].split("</header>", 1)[0]
+    assert 'href="/login" aria-label="Log in"' in header
+
+
+def test_the_messages_a_view_flashed(test_app):
+    with test_app.test_request_context("/"):
+        from flask import flash
+
+        flash("Saved.", "success")
+        flash("That failed.", "error")
+        html = render_template_string(PAGE)
+
+    assert 'class="alert alert-success alert-dismissible' in html
+    assert 'role="status"' in html
+    # An error is danger, and announced at once.
+    assert 'class="alert alert-danger alert-dismissible' in html
+    assert 'role="alert"' in html
