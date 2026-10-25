@@ -243,7 +243,8 @@
     --hub-input-focus-border-color: var(--hub-gray-400);
     --hub-check-size: 1.75rem;
     --hub-doi-label-bg: #18181b;
-    --hub-doi-value-bg: linear-gradient(90deg, #2176bd 0%, #2980b9 100%);
+    /* The identifier pill's value: the brand's accent, deepening to the left. */
+    --hub-doi-value-bg: linear-gradient(90deg, color-mix(in srgb, var(--hub-link), #000 12%) 0%, var(--hub-link) 100%);
     --hub-dropdown-bg: var(--hub-surface);
     --hub-card-border-color: var(--hub-border-color);
 }
@@ -2349,7 +2350,10 @@ hr {
 /* ── The DOI pill (dataset, explore) ──────────────────────────────────── */
 
 .doi-pill-label { background: var(--hub-doi-label-bg); }
-.doi-pill-value { background: var(--hub-doi-value-bg); }
+
+/* In the hub's colours, over the blue dataset's stylesheet paints it, which
+   loads after this file. */
+.hub-body .doi-pill-value { background: var(--hub-doi-value-bg); }
 
 /* ── Pages: the home page (public's public/index.html) ────────────────── */
 
