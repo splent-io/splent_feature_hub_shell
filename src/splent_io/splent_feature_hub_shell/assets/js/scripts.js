@@ -28,6 +28,9 @@
  */
 import * as bootstrap from "bootstrap";
 
+// Bootstrap 5.3's stylesheet, from npm, first: the skin below draws on it.
+import "bootstrap/dist/css/bootstrap.css";
+
 import "../css/hub_shell.css";
 import "../css/legacy-features.css";
 

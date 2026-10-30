@@ -7,9 +7,8 @@
     "npm": "^11.19.1"
   },
   "dependencies": {
-    "@adminkit/core": "3.3.0",
     "@popperjs/core": "2.11.8",
-    "bootstrap": "5.2.0",
+    "bootstrap": "5.3.8",
     "inter-ui": "4.1.1"
   },
   "splent": {
@@ -22,13 +21,13 @@
       "bootstrap": {
         "kind": "lib",
         "global": "bootstrap",
-        "version": "5.2.0",
+        "version": "5.3.8",
         "from": "bootstrap"
       },
       "bootstrap-css": {
         "kind": "css",
-        "version": "5.2.0",
-        "from": "@adminkit/core/dist/css/app.css"
+        "version": "5.3.8",
+        "from": "bootstrap/dist/css/bootstrap.css"
       }
     }
   }

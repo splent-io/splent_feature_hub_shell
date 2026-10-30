@@ -3,14 +3,11 @@ from splent_framework.blueprints.base_blueprint import create_blueprint
 hub_shell_bp = create_blueprint(__name__)
 
 # What the shell registers for the pages of its app shell, from the bundle
-# the toolchain builds (assets/dist): AdminKit's build of Bootstrap's
-# stylesheet, Bootstrap's own rules for the components that build leaves
-# out, the skin, and the shell's script, which carries Bootstrap's
-# JavaScript. The features' assets (100) and a product's skin
-# (200) cascade after them.
+# the toolchain builds (assets/dist): the stylesheet, Bootstrap 5.3's from
+# npm with the skin after it, and the script, which carries Bootstrap's
+# JavaScript. The features' assets (100) and a product's skin (200) cascade
+# after them.
 APP_ASSETS = (
-    ("css", "adminkit/css/app.css", 0),
-    ("css", "bootstrap/components.css", 5),
     ("css", "hub_shell.css", 10),
     ("js", "hub_shell.bundle.js", 10),
 )

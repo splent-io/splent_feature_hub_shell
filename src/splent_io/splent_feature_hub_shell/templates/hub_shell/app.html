@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ html_lang | default('en') }}">
 {#- The hub's application shell, shell('app') of every hub of the line.
-    Bootstrap 5.2 and AdminKit 3.3.0 (MIT) are the components; the frame is
+    Bootstrap 5.3 (MIT) gives the components; the frame is
     the shell's own, drawn to look like uvlhub.io: a dark sidebar that folds
     to a rail on a desktop and slides over the page on a phone, a header
     with the search, the buttons and the account menu, a band with the
@@ -33,7 +33,7 @@
     A section a feature declares for itself (dataset's Datasets) has no slot
     and is drawn only from the registry.
 
-    The shell asks no other site for anything: Inter and AdminKit are served
+    The shell asks no other site for anything: Inter and Bootstrap are served
     from the shell's assets, the icons are drawn by the server from
     splent_feature_icons' sets, and there is no analytics. -#}
 {%- from "hub_shell/_icons.html" import chrome_icon -%}
@@ -80,8 +80,8 @@
        Never theme's font_url: the shell serves Inter itself. #}
     <style nonce="{{ csp_nonce() }}" id="hub-brand">{{ hub_shell.brand_css(theme_tokens) }}</style>
 
-    {#- The shell's stylesheets come first (AdminKit's build of Bootstrap at
-        order 0, the skin at 10), then the features' (100) and a product's
+    {#- The shell's stylesheet comes first (Bootstrap 5.3 and the skin,
+        bundled, at 10), then the features' (100) and a product's
         skin (200), all from the asset registry. -#}
     {% for href in get_assets('css', shell='app') %}
     <link rel="stylesheet" href="{{ href }}">
@@ -96,7 +96,7 @@
 </head>
 
 {#- One entry of the sidebar, drawn from the registry. The slots' entries
-    carry the same classes (AdminKit's sidebar-item and sidebar-link). -#}
+    carry the same classes (sidebar-item and sidebar-link, hub_shell.css). -#}
 {%- macro sidebar_entry(entry) -%}
 <li class="sidebar-item{{ ' active' if entry.active }}">
     <a class="sidebar-link" href="{{ entry.url }}"{% if entry.aria_current %} aria-current="{{ entry.aria_current }}"{% endif %}{% if entry.external %} target="_blank" rel="noopener"{% endif %}>

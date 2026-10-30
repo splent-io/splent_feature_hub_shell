@@ -57,11 +57,10 @@ def test_the_shell_loads_bootstrap_its_skin_and_its_script(test_app):
 
     stylesheets = re.findall(r'<link rel="stylesheet" href="([^"]+)"', html)
     scripts = re.findall(r'<script src="([^"]+)"', html)
-    # AdminKit's Bootstrap, Bootstrap's components it leaves out, then the
-    # skin, before any feature's stylesheet.
-    assert stylesheets[0].startswith("/hub_shell/dist/adminkit/css/app.css")
-    assert stylesheets[1].startswith("/hub_shell/dist/bootstrap/components.css")
-    assert stylesheets[2].startswith("/hub_shell/dist/hub_shell.css")
+    # Bootstrap 5.3 and the skin, one bundled stylesheet, before any
+    # feature's; AdminKit is gone.
+    assert stylesheets[0].startswith("/hub_shell/dist/hub_shell.css")
+    assert not [url for url in stylesheets if "adminkit" in url]
     # Bootstrap's JavaScript is in the shell's bundle, first.
     assert scripts[0].startswith("/hub_shell/dist/hub_shell.bundle.js")
     # Nothing from another site: no CDN, no Google Fonts.
