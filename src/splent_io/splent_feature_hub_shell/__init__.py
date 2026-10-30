@@ -6,7 +6,7 @@ hub_shell_bp = create_blueprint(__name__)
 # the toolchain builds (assets/dist): AdminKit's build of Bootstrap's
 # stylesheet, Bootstrap's own rules for the components that build leaves
 # out, the skin, and the shell's script, which carries Bootstrap's
-# JavaScript and feather. The features' assets (100) and a product's skin
+# JavaScript. The features' assets (100) and a product's skin
 # (200) cascade after them.
 APP_ASSETS = (
     ("css", "adminkit/css/app.css", 0),

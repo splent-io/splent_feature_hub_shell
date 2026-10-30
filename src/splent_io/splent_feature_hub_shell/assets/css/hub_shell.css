@@ -180,7 +180,6 @@
     --hub-sidebar-toggle-bg: #323c55;
     --hub-sidebar-toggle-color: #c4cada;
     --hub-sidebar-toggle-active-color: var(--hub-primary-tint);
-    --hub-sidebar-toggle-back-opacity: .3;
     --hub-sidebar-link-color: #8d98af;
     --hub-sidebar-link-hover-color: #fff;
     --hub-sidebar-link-active-bg: var(--hub-primary-tint);
@@ -192,7 +191,6 @@
     --hub-sidebar-version-color: #b5b5c3;
     --hub-sidebar-drawer-shadow: 0 1px 9px -3px rgba(0, 0, 0, .05);
     --hub-drawer-overlay: rgba(0, 0, 0, .2);
-    --hub-icon-duotone-opacity: .5;
 
     /* The header, the title band, the content and the footer. */
     --hub-header-height: 70px;
@@ -603,10 +601,6 @@ hr {
     transition: transform .3s ease;
 }
 
-.hub-sidebar-toggle .hub-sidebar-toggle-back {
-    opacity: var(--hub-sidebar-toggle-back-opacity);
-}
-
 .hub-sidebar-menu {
     flex: 1 1 auto;
     overflow-x: hidden;
@@ -646,8 +640,7 @@ hr {
     transition: color var(--hub-transition), background-color var(--hub-transition);
 }
 
-/* The icon in a box of its own, whether the registry's (Phosphor) or a
-   slot's (feather, drawn by app.js). */
+/* The icon in a box of its own, the registry's or a slot's. */
 .hub-sidebar .sidebar-link > .hub-icon,
 .hub-sidebar .sidebar-link > svg,
 .hub-sidebar .sidebar-link > i {
@@ -659,7 +652,7 @@ hr {
     transition: color var(--hub-transition);
 }
 
-.hub-sidebar .sidebar-link > svg.feather {
+.hub-sidebar .sidebar-link > svg.splent-icon {
     stroke-width: 1.75;
 }
 
@@ -1379,13 +1372,17 @@ hr {
     }
 }
 
-/* The chrome's Phosphor icons take the colour of their text. */
+/* Every icon icon() draws (splent_feature_icons) takes the colour of its
+   text and sits on its baseline; the chrome's are as big as their text. */
+.splent-icon {
+    flex-shrink: 0;
+    vertical-align: -.125em;
+}
+
 .hub-icon {
     display: inline-block;
     width: 1em;
     height: 1em;
-    fill: currentColor;
-    vertical-align: -.125em;
 }
 
 /* ── Components: the grid ──────────────────────────────────────────────── */
@@ -1525,26 +1522,26 @@ hr {
     --bs-btn-border-radius: var(--hub-radius-lg);
 }
 
-/* feather's own 24px, as uvlhub.io leaves it, in a button of the normal
+/* An icon of 24px, as uvlhub.io leaves it, in a button of the normal
    size or larger; a small button keeps it to its text. Two steps for the
    icons uvlhub.io draws smaller in a button (Cite us!'s heart). */
-.btn .feather {
+.btn .splent-icon {
     width: var(--hub-btn-icon-size);
     height: var(--hub-btn-icon-size);
 }
 
-.btn-sm .feather,
-.btn-group-sm > .btn .feather {
+.btn-sm .splent-icon,
+.btn-group-sm > .btn .splent-icon {
     width: var(--hub-btn-sm-icon-size);
     height: var(--hub-btn-sm-icon-size);
 }
 
-.btn .feather.hub-btn-icon-md {
+.btn .splent-icon.hub-btn-icon-md {
     width: 1.5rem;
     height: 1.5rem;
 }
 
-.btn .feather.hub-btn-icon-sm {
+.btn .splent-icon.hub-btn-icon-sm {
     width: 1rem;
     height: 1rem;
 }
@@ -2339,7 +2336,7 @@ hr {
 }
 
 /* explore's "Explore more datasets" in that slot: uvlhub.io's magnifier,
-   20px whatever the root, so 24px of feather's box, close to the words.
+   20px whatever the root, so a 24px icon box, close to the words.
    The box makes the button as tall as uvlhub.io's, 46px (45px on a phone),
    and the gap as wide, 221px in all. */
 .hub-content .datasets-home-explore {

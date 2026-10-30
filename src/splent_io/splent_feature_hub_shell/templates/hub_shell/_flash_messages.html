@@ -9,7 +9,7 @@
 {% if not (page_shows_flash is defined and page_content is defined and page_shows_flash(page_content, message)) %}
 {% set kind = 'danger' if category in ('error', 'danger') else (category if category in icons else 'info') %}
 <div class="alert alert-{{ kind }} alert-dismissible d-flex align-items-center" role="{{ 'alert' if kind == 'danger' else 'status' }}">
-    <i class="flex-shrink-0 me-2" data-feather="{{ icons[kind] }}" aria-hidden="true"></i>
+    {{ icon(icons[kind], size=18, class_='flex-shrink-0 me-2') }}
     <div>{{ message }}</div>
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ _('Close') }}"></button>
 </div>

@@ -3,18 +3,10 @@
  * before any feature's. The toolchain extracts the stylesheets it imports
  * into hub_shell.css, which the shell registers for its pages.
  *
- * - The page's singletons, which the shell provides (splent.provides):
- *   Bootstrap's JavaScript as window.bootstrap, whose data-API listens on
- *   the document, and feather as window.feather, which draws every
- *   data-feather icon once the page is parsed.
- * - The chrome's icons. The features' slot markup in the sidebar and the
- *   header names feather icons; the chrome draws those it has a duotone
- *   icon for with it, from the table the page carries (#hub-chrome-icons,
- *   built by hub_shell/_icons.html). It runs before feather replaces the
- *   placeholders on DOMContentLoaded, so feather only draws what is left.
- * - feather stops at the first name it does not know and leaves every
- *   icon after it undrawn, the page's and the footer's. A name it lacks is
- *   drawn as its circle instead, and the console says which it was.
+ * - The page's singleton the shell provides (splent.provides): Bootstrap's
+ *   JavaScript as window.bootstrap, whose data-API listens on the document.
+ *   The icons are drawn by the server (icon(), splent_feature_icons), and
+ *   that feature's script draws the ones scripts add later.
  * - The sidebar. On a desktop it folds to a rail and unfolds over the page
  *   while the pointer is on it; the choice is kept for the next page in
  *   localStorage (a browser that refuses it just forgets). On a phone it is
@@ -35,19 +27,15 @@
  *   once the page is parsed. Content a feature draws later starts its own.
  */
 import * as bootstrap from "bootstrap";
-import feather from "feather-icons";
 
 import "../css/hub_shell.css";
 import "../css/legacy-features.css";
 
 window.bootstrap = bootstrap;
-window.feather = feather;
-document.addEventListener('DOMContentLoaded', () => feather.replace());
 
 (function () {
     'use strict';
 
-    const SVG = 'http://www.w3.org/2000/svg';
     const DESKTOP = window.matchMedia('(min-width: 992px)');
     const MINIMIZED = 'hub-sidebar-minimized';
     const DRAWER_OPEN = 'hub-drawer-open';
@@ -55,47 +43,6 @@ document.addEventListener('DOMContentLoaded', () => feather.replace());
     const STORE_KEY = 'hub-sidebar-minimized';
     const THEME_KEY = 'hub-theme';
     const PREFERS_DARK = window.matchMedia('(prefers-color-scheme: dark)');
-
-    // ── The chrome's icons ──────────────────────────────────────────────
-
-    function chromeIcons() {
-        const data = document.getElementById('hub-chrome-icons');
-        if (!data) return;
-        let table;
-        try {
-            table = JSON.parse(data.textContent);
-        } catch (error) {
-            return;
-        }
-        const swap = (placeholder, inHeader) => {
-            const name = placeholder.dataset.feather;
-            const icon = (inHeader && table.header[name]) || table.icons[name];
-            if (!icon) return;
-            const svg = document.createElementNS(SVG, 'svg');
-            svg.setAttribute('class', 'hub-icon');
-            svg.setAttribute('aria-hidden', 'true');
-            svg.setAttribute('focusable', 'false');
-            const use = document.createElementNS(SVG, 'use');
-            use.setAttribute('href', `${table.sprite}#ph-${icon}`);
-            svg.appendChild(use);
-            placeholder.replaceWith(svg);
-        };
-        document.querySelectorAll('#sidebar .sidebar-link i[data-feather]').forEach((el) => swap(el, false));
-        // The header's buttons, not what their menus list.
-        document.querySelectorAll('.hub-header i[data-feather]').forEach((el) => {
-            if (!el.closest('.dropdown-menu')) swap(el, true);
-        });
-    }
-
-    function unknownFeatherIcons() {
-        if (!window.feather || !window.feather.icons) return;
-        document.querySelectorAll('[data-feather]').forEach((placeholder) => {
-            const name = placeholder.dataset.feather;
-            if (window.feather.icons[name]) return;
-            console.warn(`feather has no icon "${name}"; drawn as a circle.`);
-            placeholder.dataset.feather = 'circle';
-        });
-    }
 
     // ── The sidebar ─────────────────────────────────────────────────────
 
@@ -291,8 +238,6 @@ document.addEventListener('DOMContentLoaded', () => feather.replace());
         });
     }
 
-    chromeIcons();
-    unknownFeatherIcons();
     sidebar();
     drawers();
     themeMode();

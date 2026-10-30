@@ -62,7 +62,7 @@ def test_the_shell_loads_bootstrap_its_skin_and_its_script(test_app):
     assert stylesheets[0].startswith("/hub_shell/dist/adminkit/css/app.css")
     assert stylesheets[1].startswith("/hub_shell/dist/bootstrap/components.css")
     assert stylesheets[2].startswith("/hub_shell/dist/hub_shell.css")
-    # Bootstrap's JavaScript and feather are in the shell's bundle, first.
+    # Bootstrap's JavaScript is in the shell's bundle, first.
     assert scripts[0].startswith("/hub_shell/dist/hub_shell.bundle.js")
     # Nothing from another site: no CDN, no Google Fonts.
     assert not [url for url in stylesheets + scripts if "//" in url]

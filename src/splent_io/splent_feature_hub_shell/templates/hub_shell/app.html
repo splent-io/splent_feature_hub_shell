@@ -33,10 +33,10 @@
     A section a feature declares for itself (dataset's Datasets) has no slot
     and is drawn only from the registry.
 
-    The shell asks no other site for anything: Inter, AdminKit and the
-    chrome's icons are served from the shell's assets, feather comes inside
-    AdminKit's app.js, and there is no analytics. -#}
-{%- from "hub_shell/_icons.html" import chrome_icon, chrome_icons_json -%}
+    The shell asks no other site for anything: Inter and AdminKit are served
+    from the shell's assets, the icons are drawn by the server from
+    splent_feature_icons' sets, and there is no analytics. -#}
+{%- from "hub_shell/_icons.html" import chrome_icon -%}
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -142,13 +142,7 @@
             </a>
             <button type="button" class="hub-sidebar-toggle" data-hub-sidebar-toggle aria-controls="sidebar" aria-pressed="false"
                     aria-label="{{ _('Fold or unfold the menu') }}" title="{{ _('Fold or unfold the menu') }}">
-                {# uvlhub.io's double chevron, thin, the back one tinted: feather's
-                   chevrons-left (MIT), its second stroke at the skin's opacity. #}
-                <svg class="hub-sidebar-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                    <polyline points="11 17 6 12 11 7"></polyline>
-                    <polyline class="hub-sidebar-toggle-back" points="18 17 13 12 18 7"></polyline>
-                </svg>
+                {{ icon('chevrons-left', size='1em', class_='hub-sidebar-toggle-icon') }}
             </button>
         </div>
 
@@ -446,14 +440,9 @@
     </div>
 </div>
 
-{# The icon table of the chrome, for the slots' feather icons (scripts.js). #}
-<script type="application/json" id="hub-chrome-icons">{{ chrome_icons_json() }}</script>
-
-{#- AdminKit's app.js first: Bootstrap (window.bootstrap) and feather
-    (window.feather), which replaces every data-feather icon once the page
-    is parsed. Then the shell's bundle, which draws the sidebar's folding
-    and drawer, the chrome's icons, the mode and the tooltips, and then the
-    features' scripts, all from the asset registry. -#}
+{#- The shell's bundle first: Bootstrap (window.bootstrap), the sidebar's
+    folding and drawer, the mode and the tooltips. Then the features'
+    scripts, all from the asset registry. -#}
 {% for src in get_assets('js', shell='app') %}
 <script src="{{ src }}" nonce="{{ csp_nonce() }}"></script>
 {% endfor %}
