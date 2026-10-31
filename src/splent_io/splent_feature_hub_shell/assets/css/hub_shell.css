@@ -11,9 +11,12 @@
  * The brand is the product's, from theme's tokens (THEME_TOKENS and the
  * Appearance editor), which the shell writes into the page before this
  * file as --hub-brand-*: the primary colour, the accent (the links), the
- * label on the primary, the font and the radius. Every tone of the primary the shell
- * draws (active, light, the sidebar's current entry) is mixed from it, so
- * a hub that names one colour gets a coherent set. A product that needs
+ * label on the primary, the font and the radius. The primary itself fills
+ * every button and every current entry, the sidebar's included, so a hub
+ * shows one blue for "this is the action" and "you are here". The other
+ * tones are mixed from it (active, light, and a lighter tint for focus
+ * and icons on the dark sidebar, where the primary is under 3:1), so a hub
+ * that names one colour gets a coherent set. A product that needs
  * other tones, or another sidebar, registers a stylesheet of its own over
  * these tokens, at order 200, as a skin does.
  *
@@ -187,7 +190,7 @@
     --hub-sidebar-toggle-active-color: var(--hub-primary-tint);
     --hub-sidebar-link-color: #8d98af;
     --hub-sidebar-link-hover-color: #fff;
-    --hub-sidebar-link-active-bg: var(--hub-primary-tint);
+    --hub-sidebar-link-active-bg: var(--hub-primary);
     --hub-sidebar-link-active-color: #fff;
     --hub-sidebar-icon-color: #c5c5d8;
     --hub-sidebar-icon-size: 1.5rem;
