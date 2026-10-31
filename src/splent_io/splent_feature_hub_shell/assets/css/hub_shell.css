@@ -1649,34 +1649,40 @@ hr {
     color: var(--bs-btn-active-color);
 }
 
-/* Outline buttons carry no visible border on uvlhub.io: a dark label on
-   nothing, filled on hover. */
+/* Outline buttons: a dark label in a quiet border, so a secondary action
+   still reads as a button among text (a table row, a card), filled on
+   hover. */
 .btn[class*="btn-outline-"] {
+    --bs-btn-border-width: 1px;
     --bs-btn-color: var(--hub-gray-900);
     --bs-btn-bg: transparent;
-    --bs-btn-border-color: transparent;
+    --bs-btn-border-color: var(--hub-gray-300);
     --bs-btn-hover-color: var(--hub-gray-900);
     --bs-btn-hover-bg: var(--hub-gray-200);
-    --bs-btn-hover-border-color: transparent;
+    --bs-btn-hover-border-color: var(--hub-gray-300);
     --bs-btn-active-color: var(--hub-gray-900);
     --bs-btn-active-bg: var(--hub-gray-200);
-    --bs-btn-active-border-color: transparent;
+    --bs-btn-active-border-color: var(--hub-gray-300);
     --bs-btn-disabled-color: var(--hub-gray-500);
-    --bs-btn-disabled-border-color: transparent;
+    --bs-btn-disabled-border-color: var(--hub-gray-200);
 }
 
 .btn.btn-outline-primary {
     --bs-btn-hover-color: var(--hub-primary-inverse);
     --bs-btn-hover-bg: var(--hub-primary);
+    --bs-btn-hover-border-color: var(--hub-primary);
     --bs-btn-active-color: var(--hub-primary-inverse);
     --bs-btn-active-bg: var(--hub-primary-active);
+    --bs-btn-active-border-color: var(--hub-primary-active);
 }
 
 .btn.btn-outline-danger {
     --bs-btn-hover-color: #fff;
     --bs-btn-hover-bg: var(--hub-danger);
+    --bs-btn-hover-border-color: var(--hub-danger);
     --bs-btn-active-color: #fff;
     --bs-btn-active-bg: var(--hub-danger-active);
+    --bs-btn-active-border-color: var(--hub-danger-active);
 }
 
 /* An outline button that is the label of a radio or checkbox (btn-check)
