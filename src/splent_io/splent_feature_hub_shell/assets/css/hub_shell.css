@@ -992,10 +992,13 @@ hr {
     min-width: 0;
 }
 
-/* In the header from 992px; below, a drawer that starts at its top left. */
+/* In the header from 992px, taking the room the actions leave (explore's
+   search box, in view); below, a drawer that starts at its top left. */
 @media (min-width: 992px) {
     .hub-header-menu {
+        flex: 1 1 auto;
         align-items: center;
+        padding-right: 1rem;
     }
 }
 
