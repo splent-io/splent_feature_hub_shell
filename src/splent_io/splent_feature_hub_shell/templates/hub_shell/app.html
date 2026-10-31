@@ -296,7 +296,9 @@
 
                 {#- "Cite us!" leads to citation's page of the hub's references, on
                     every page, when the product has citation. -#}
-                {% if has_endpoint('citation.cite_us') %}
+                {#- Only when the hub lists references of its own: else the page
+                    it leads to says there are none (UXA-44). -#}
+                {% if has_endpoint('citation.cite_us') and (citation_has_references is not defined or citation_has_references()) %}
                 <li class="nav-item">
                     <a class="hub-header-btn" href="{{ url_for('citation.cite_us') }}" aria-label="{{ _('Cite us!') }}">
                         {{ chrome_icon('heart', header=true, class_='hub-icon-sm') }}
