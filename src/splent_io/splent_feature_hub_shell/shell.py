@@ -95,6 +95,20 @@ def brand_css(tokens) -> Markup:
     return Markup(":root {\n" + "\n".join(lines) + "\n}")
 
 
+def copyright_years(value: str, today=None) -> str:
+    """The years of the footer's copyright: HUB_SHELL_FOOTER_YEAR as it is,
+    or, a single year before this one, the span from it to this year
+    (2025 becomes 2025–2026), so the footer never says a past year alone
+    (UXA-07). Empty stays empty."""
+    from datetime import date
+
+    value = (value or "").strip()
+    current = (today or date.today()).year
+    if re.fullmatch(r"[0-9]{4}", value) and int(value) < current:
+        return f"{value}–{current}"
+    return value.replace("-", "–")
+
+
 def repository(url: str, gettext=_untranslated):
     """The footer's link to the hub's source code, or None without one.
 

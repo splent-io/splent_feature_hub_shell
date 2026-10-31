@@ -135,7 +135,13 @@ def test_the_footer_credits_and_the_repository(test_app, params):
     html = _render(test_app)
 
     footer = html.split('<footer class="hub-footer">', 1)[1]
-    assert '<span class="hub-footer-year">2025&copy;</span>' in footer
+    # A past year runs to this one, the © before it (UXA-07).
+    from datetime import date
+
+    assert (
+        f'<span class="hub-footer-year">&copy; 2025–{date.today().year}</span>'
+        in footer
+    )
     assert "<span>University of Somewhere</span>" in footer
     assert 'href="https://github.com/example/rainfall"' in footer
     assert "<span>Repository on GitHub</span>" in footer
@@ -200,7 +206,11 @@ def test_a_visitor_logs_in_from_the_header(test_app):
     html = _render(test_app)
 
     header = html.split('<header class="hub-header">', 1)[1].split("</header>", 1)[0]
-    link = re.search(r'<a class="hub-header-btn hub-header-account[^"]*" href="/login".*?</a>', header, re.S)
+    link = re.search(
+        r'<a class="hub-header-btn hub-header-account[^"]*" href="/login".*?</a>',
+        header,
+        re.S,
+    )
     assert link, header
     assert '<span class="hub-header-label">Log in</span>' in link.group(0)
 

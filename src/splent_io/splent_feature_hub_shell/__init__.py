@@ -68,7 +68,9 @@ def inject_context_vars(app):
     return {
         "hub_shell": {
             "logo_compact": param("hub_shell", "HUB_SHELL_LOGO_COMPACT"),
-            "footer_year": param("hub_shell", "HUB_SHELL_FOOTER_YEAR"),
+            "footer_year": shell.copyright_years(
+                param("hub_shell", "HUB_SHELL_FOOTER_YEAR")
+            ),
             "footer_credits": localized(param("hub_shell", "HUB_SHELL_FOOTER_CREDITS")),
             "repository": source,
             "release": shell.release(get_app_version(), source, gettext=gettext),
