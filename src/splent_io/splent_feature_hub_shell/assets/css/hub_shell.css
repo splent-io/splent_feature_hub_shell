@@ -1101,6 +1101,19 @@ hr {
     transition: color var(--hub-transition);
 }
 
+/* Log in and Sign up in words, which a phone hides for the icon alone
+   (still named by them for a screen reader). */
+@media (max-width: 575.98px) {
+    .hub-header-account .hub-header-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+}
+
 /* Cite us! carries a small heart, and Download all a smaller cloud. */
 .hub-header-btn .hub-icon-sm {
     width: 1rem;

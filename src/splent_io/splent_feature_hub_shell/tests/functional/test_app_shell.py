@@ -196,10 +196,13 @@ def test_the_sidebar_comes_from_the_menu_registry(test_app):
 
 
 def test_a_visitor_logs_in_from_the_header(test_app):
+    # In words, not an icon alone (UXA-05).
     html = _render(test_app)
 
     header = html.split('<header class="hub-header">', 1)[1].split("</header>", 1)[0]
-    assert 'href="/login" aria-label="Log in"' in header
+    link = re.search(r'<a class="hub-header-btn hub-header-account[^"]*" href="/login".*?</a>', header, re.S)
+    assert link, header
+    assert '<span class="hub-header-label">Log in</span>' in link.group(0)
 
 
 def test_the_messages_a_view_flashed(test_app):

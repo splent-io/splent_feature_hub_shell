@@ -354,13 +354,15 @@
                     {% endif %}
                 </li>
                 {% else %}
-                {#- Visitors: each entry of the registry's anonymous user menu as a
-                    button with its icon (log in, sign up), or auth's link. -#}
+                {#- Visitors: each entry of the registry's anonymous user menu (log
+                    in, sign up), or auth's link, in words with its icon; a phone
+                    keeps the icon, named by the same words (UXA-05). -#}
                 {% for section in user_sections %}
                 {% for entry in section.entries %}
                 <li class="nav-item">
-                    <a class="hub-header-icon{{ ' active' if entry.active }}" href="{{ entry.url }}" aria-label="{{ entry.label }}" title="{{ entry.label }}"{% if entry.aria_current %} aria-current="{{ entry.aria_current }}"{% endif %}>
-                        {{ chrome_icon(entry.icon or 'log-in', header=true) }}
+                    <a class="hub-header-btn hub-header-account{{ ' active' if entry.active }}" href="{{ entry.url }}"{% if entry.aria_current %} aria-current="{{ entry.aria_current }}"{% endif %}>
+                        {{ chrome_icon(entry.icon or 'log-in', header=true, class_='hub-icon-sm') }}
+                        <span class="hub-header-label">{{ entry.label }}</span>
                     </a>
                 </li>
                 {% endfor %}
