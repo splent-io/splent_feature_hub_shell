@@ -228,3 +228,30 @@ def test_the_messages_a_view_flashed(test_app):
     # An error is danger, and announced at once.
     assert 'class="alert alert-danger alert-dismissible' in html
     assert 'role="alert"' in html
+
+
+def test_the_head_describes_the_page_for_search_and_shared_links(test_app):
+    """It said the site's tagline on every page, linked no canonical and drew
+    no card for a shared link."""
+    html = _render(
+        test_app,
+        path="/doi/10.1/x/?tab=files",
+        meta_description="Feature models of a product line.",
+        canonical_url="http://localhost/doi/10.1/x/",
+    )
+
+    assert (
+        '<meta name="description" content="Feature models of a product line.">' in html
+    )
+    assert html.count('rel="canonical"') == 1
+    assert '<link rel="canonical" href="http://localhost/doi/10.1/x/">' in html
+    assert '<meta property="og:url" content="http://localhost/doi/10.1/x/">' in html
+    assert '<meta property="og:description" content="Feature models' in html
+
+
+def test_a_page_that_is_not_one_links_no_canonical(test_app):
+    html = _render(test_app, noindex=True)
+
+    assert '<meta name="robots" content="noindex, nofollow">' in html
+    assert 'rel="canonical"' not in html
+    assert 'property="og:url"' not in html

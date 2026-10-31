@@ -41,7 +41,6 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    {% if site.tagline %}<meta name="description" content="{{ site.tagline }}">{% endif %}
 
     {#- The title block is captured once, so <title> and the heading of the
         page agree. A page names itself there, or sets the variable title
@@ -51,6 +50,22 @@
     {% set page_title = page_title | trim %}
     {% set document_title = site_title(page_title) %}
     <title>{{ document_title }}</title>
+    {#- As theme's public shell: the page's description (meta_description),
+        else the site's tagline; its one address (canonical_url, else the one
+        it was asked at); a page that sets noindex tells robots so and links
+        no canonical; and the card a shared link shows. -#}
+    {% set meta_desc = meta_description | default(page_description, true) | default(site.tagline, true) %}
+    {% if meta_desc %}<meta name="description" content="{{ meta_desc }}">{% endif %}
+    {% set noindex = noindex | default(false) %}
+    {% set canonical_url = canonical_url | default(request.base_url, true) %}
+    {% if noindex %}<meta name="robots" content="noindex, nofollow">{% else %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
+    <meta property="og:site_name" content="{{ site.name }}">
+    <meta property="og:title" content="{{ document_title }}">
+    {% if meta_desc %}<meta property="og:description" content="{{ meta_desc }}">{% endif %}
+    {% if not noindex %}<meta property="og:url" content="{{ canonical_url }}">{% endif %}
+    <meta property="og:type" content="{{ og_type | default('website') }}">
+    {% if site.locale %}<meta property="og:locale" content="{{ site.locale }}">{% endif %}
+    <meta name="twitter:card" content="summary">
     {#- The band names the page as the <title> does before the site's name,
         so a page that still writes the site after its name by hand
         ("Team — {{ SPLENT_APP }}") is headed "Team". -#}
@@ -113,9 +128,9 @@
 {% endfor %}
 {%- endmacro -%}
 
-{%- set sections = menu_sections() if menu_sections is defined else [] -%}
-{%- set registered = sections | map(attribute='key') | list -%}
-{%- set user_sections = user_menu_sections() if user_menu_sections is defined else [] -%}
+{%- set shell_sections = menu_sections() if menu_sections is defined else [] -%}
+{%- set shell_registered = shell_sections | map(attribute='key') | list -%}
+{%- set shell_user_sections = user_menu_sections() if user_menu_sections is defined else [] -%}
 
 <body class="hub-body">
 <a class="visually-hidden-focusable hub-skip-link" href="#content">{{ _('Skip to content') }}</a>
@@ -149,7 +164,7 @@
         <nav class="hub-sidebar-menu" aria-label="{{ _('Sections') }}">
             <ul class="sidebar-nav">
 
-                {% for section in sections if section.key == 'site' %}
+                {% for section in shell_sections if section.key == 'site' %}
                     {{ sidebar_section(section) }}
                 {% else %}
                     {{ render_template_hooks("layout.sidebar.top") }}
@@ -157,13 +172,13 @@
 
                 {% if current_user.is_anonymous %}
 
-                    {% for section in sections if section.key == 'anonymous' %}
+                    {% for section in shell_sections if section.key == 'anonymous' %}
                         {{ sidebar_section(section) }}
                     {% else %}
                         {{ render_template_hooks("layout.anonymous_sidebar") }}
                     {% endfor %}
 
-                    {% for section in sections if section.key not in ('site', 'anonymous') %}
+                    {% for section in shell_sections if section.key not in ('site', 'anonymous') %}
                         {{ sidebar_section(section) }}
                     {% endfor %}
 
@@ -183,11 +198,11 @@
                         entry keeps its own gate. -#}
                     {% set admin_slot = '' %}
                     {% if current_user.role is defined and current_user.role in ('admin', 'staff') %}
-                        {% set admin_slot = hub_shell.slot_beyond_menus("layout.authenticated_sidebar", sections) | trim %}
+                        {% set admin_slot = hub_shell.slot_beyond_menus("layout.authenticated_sidebar", shell_sections) | trim %}
                     {% endif %}
-                    {% set drawn = namespace(admin='admin' in registered) %}
+                    {% set drawn = namespace(admin='admin' in shell_registered) %}
 
-                    {% for section in sections if section.key not in ('site', 'anonymous', 'account') %}
+                    {% for section in shell_sections if section.key not in ('site', 'anonymous', 'account') %}
                         {% if section.key == 'developer' and not drawn.admin %}
                             {% if admin_slot %}
                                 <li class="sidebar-header"><span>{{ _('Administration') }}</span></li>
@@ -204,7 +219,7 @@
                         {{ admin_slot }}
                     {% endif %}
 
-                    {% for section in sections if section.key == 'account' %}
+                    {% for section in shell_sections if section.key == 'account' %}
                         {{ sidebar_section(section) }}
                     {% else %}
                         {{ render_template_hooks("layout.sidebar.authenticated.items") }}
@@ -328,7 +343,7 @@
                             aria-label="{{ _('Your account') }}" title="{{ current_user.email }}">
                         <span class="hub-avatar" aria-hidden="true">{{ initials }}</span>
                     </button>
-                    {% if user_sections %}
+                    {% if shell_user_sections %}
                     <div class="dropdown-menu dropdown-menu-end hub-user-menu">
                         {% set who = render_template_hooks("layout.navbar.user") %}
                         {% if who | trim %}
@@ -342,7 +357,7 @@
                             </div>
                         </div>
                         {% endif %}
-                        {% for section in user_sections %}
+                        {% for section in shell_user_sections %}
                         <div class="dropdown-divider"></div>
                         {% for entry in section.entries %}
                         <a class="dropdown-item{{ ' active' if entry.active }}" href="{{ entry.url }}"{% if entry.aria_current %} aria-current="{{ entry.aria_current }}"{% endif %}{% if entry.external %} target="_blank" rel="noopener"{% endif %}>
@@ -359,7 +374,7 @@
                 {#- Visitors: each entry of the registry's anonymous user menu (log
                     in, sign up), or auth's link, in words with its icon; a phone
                     keeps the icon, named by the same words (UXA-05). -#}
-                {% for section in user_sections %}
+                {% for section in shell_user_sections %}
                 {% for entry in section.entries %}
                 <li class="nav-item">
                     <a class="hub-header-btn hub-header-account{{ ' active' if entry.active }}" href="{{ entry.url }}"{% if entry.aria_current %} aria-current="{{ entry.aria_current }}"{% endif %}>
