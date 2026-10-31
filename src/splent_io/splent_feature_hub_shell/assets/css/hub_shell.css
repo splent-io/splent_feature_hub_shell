@@ -98,7 +98,9 @@
     --hub-body-bg-rgb: 249, 249, 249;
     --hub-surface: #fff;
     --hub-heading-color: var(--hub-gray-900);
-    --hub-text-muted: var(--hub-gray-500);
+    /* Muted words: 5.2:1 on white, so a label, a date or a help line reads
+       (WCAG 1.4.3); the lighter greys stay for borders and icons. */
+    --hub-text-muted: #646c82;
     --hub-border-color: var(--hub-gray-200);
 
     /* The brand: theme's primary, the buttons', and its accent, the links'.
@@ -153,9 +155,12 @@
 
     /* Focus, for the keyboard (uvlhub.io draws none): a ring on the light
        surfaces, a lighter one on the dark sidebar. */
-    --hub-focus-color: rgba(var(--hub-primary-rgb), .5);
+    /* The focus: a solid ring of the primary, darkened, with a gap of the
+       surface between it and the control, so it reads on any background
+       (WCAG 2.4.7, 2.4.13). */
+    --hub-focus-color: color-mix(in srgb, var(--hub-primary), #000 30%);
     --hub-focus-width: 2px;
-    --hub-focus-ring: 0 0 0 .2rem rgba(var(--hub-primary-rgb), .25);
+    --hub-focus-ring: 0 0 0 2px var(--hub-surface), 0 0 0 4px var(--hub-focus-color);
     --hub-focus-input-border-color: var(--hub-primary);
     --hub-sidebar-focus-color: var(--hub-primary-tint);
 
@@ -196,7 +201,7 @@
     --hub-header-height: 70px;
     --hub-header-height-mobile: 60px;
     --hub-header-bg: #fff;
-    --hub-header-icon-color: var(--hub-gray-500);
+    --hub-header-icon-color: var(--hub-gray-600);
     --hub-header-icon-size: 1.75rem;
     --hub-header-icon-size-mobile: 1.5rem;
     --hub-header-control-size: 40px;
@@ -238,7 +243,7 @@
     --hub-input-font-size: 1.1rem;
     --hub-input-color: var(--hub-gray-700);
     --hub-input-border-color: var(--hub-gray-300);
-    --hub-input-focus-border-color: var(--hub-gray-400);
+    --hub-input-focus-border-color: var(--hub-focus-color);
     --hub-check-size: 1.75rem;
     --hub-doi-label-bg: #18181b;
     /* The identifier pill's value: the brand's accent, deepening to the left. */
@@ -265,6 +270,9 @@
    reads these tokens, so this block is the whole of it. */
 :root[data-bs-theme="dark"] {
     color-scheme: dark;
+
+    --hub-text-muted: #8a8fa0;
+    --hub-focus-color: #8ab8ff;
 
     --hub-gray-100: #1b1c22;
     --hub-gray-200: #26272f;
@@ -1173,7 +1181,7 @@ hr {
 .hub-mode-menu .dropdown-item .hub-icon {
     width: 1.5rem;
     height: 1.5rem;
-    color: var(--hub-gray-500);
+    color: var(--hub-gray-600);
 }
 
 .hub-mode-menu .dropdown-item:hover,
@@ -1354,7 +1362,7 @@ hr {
 .hub-footer-link svg {
     width: 1.5rem;
     height: 1.5rem;
-    color: var(--hub-gray-500);
+    color: var(--hub-gray-600);
 }
 
 /* On a phone the link comes first, centred, as on uvlhub.io. */
@@ -1800,7 +1808,7 @@ hr {
 }
 
 .form-control::placeholder {
-    color: var(--hub-gray-500);
+    color: var(--hub-text-muted);
     font-weight: var(--hub-fw-medium);
 }
 
@@ -1930,7 +1938,7 @@ hr {
 }
 
 .form-check-label {
-    color: var(--hub-gray-500);
+    color: var(--hub-text-muted);
     cursor: pointer;
 }
 
