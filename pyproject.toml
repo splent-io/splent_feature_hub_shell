@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_hub_shell"
-version = "0.1.1"
+version = "0.2.0"
 description = "The shell every hub of the OpenHubs line shares: the application and public layouts, the sidebar drawn from the menu registry, the header, the footer, the flashed messages and the error pages, with AdminKit's Bootstrap, Inter and the chrome's icons"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -59,7 +59,7 @@ docker     = []
 features = ["auth", "icons", "theme"]
 features_manual = ["auth", "icons", "theme"]
 features_optional = ["citation"]
-env_vars = []
+env_vars = ["HUB_SHELL_FOOTER_CREDITS", "HUB_SHELL_FOOTER_YEAR", "HUB_SHELL_LOGO_COMPACT", "HUB_SHELL_REPOSITORY_URL"]
 signals  = []
 
 [tool.splent.contract.extensible]
@@ -73,11 +73,11 @@ routes    = true
 entries  = ["hub_shell", "hub_shell_error"]
 peers    = {}
 shell    = {}
-provides = { "bootstrap" = { "kind" = "lib", "global" = "bootstrap", "version" = "5.2.0", "from" = "bootstrap" }, "bootstrap-css" = { "kind" = "css", "version" = "5.2.0", "from" = "@adminkit/core/dist/css/app.css" }, "icons" = { "kind" = "icons", "set" = "feather", "global" = "feather", "version" = "4.29.0", "from" = "feather-icons" } }
+provides = { "bootstrap" = { "kind" = "lib", "global" = "bootstrap", "version" = "5.3.8", "from" = "bootstrap" }, "bootstrap-css" = { "kind" = "css", "version" = "5.3.8", "from" = "bootstrap/dist/css/bootstrap.css" } }
 consumes = {}
 csp      = {}
-bundled  = { "@adminkit/core" = "3.3.0 MIT", "@phosphor-icons/core" = "2.1.1 MIT", "@popperjs/core" = "2.11.8 MIT", "bootstrap" = "5.2.0 MIT", "feather-icons" = "4.29.0 MIT", "inter-ui" = "4.1.1 OFL-1.1", "webpack" = "5.112.2 MIT" }
-manifest_sha256 = "9d89bbc5df1b786984874f776b943e7d855c759d2c61bd39cb48dbed5fe0bc07"
+bundled  = { "@popperjs/core" = "2.11.8 MIT", "bootstrap" = "5.3.8 MIT", "inter-ui" = "4.1.1 OFL-1.1", "webpack" = "5.112.2 MIT" }
+manifest_sha256 = "b9a7bdaf06ba7ad222b7c52ec577c4a60db02a95fc8e732e83d7d8bec5d1736c"
 
 [tool.splent.config]
 # The hub's name, logo, tagline, icons and brand colours are theme's
