@@ -2043,7 +2043,8 @@ hr {
 }
 
 .dropdown-menu > .dropdown-item,
-.dropdown-menu > li > .dropdown-item {
+.dropdown-menu > li > .dropdown-item,
+.dropdown-menu > li > form > .dropdown-item {
     width: calc(100% - 1.5rem);
     margin: 0 .75rem;
 }
