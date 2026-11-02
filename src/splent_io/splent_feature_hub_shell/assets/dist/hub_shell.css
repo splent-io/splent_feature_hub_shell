@@ -13166,6 +13166,13 @@ hr {
     }
 }
 
+/* On the narrowest phones every icon of the header has to fit. */
+@media (max-width: 359.98px) {
+    .hub-header-actions {
+        gap: 0;
+    }
+}
+
 /* Cite us! carries a small heart, and Download all a smaller cloud. */
 .hub-header-btn .hub-icon-sm {
     width: 1rem;
