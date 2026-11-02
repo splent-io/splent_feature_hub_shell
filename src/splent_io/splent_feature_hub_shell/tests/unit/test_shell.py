@@ -52,7 +52,11 @@ def test_the_brand_the_skin_reads():
         "  --hub-brand-font-body: 'Inter', system-ui, sans-serif;\n"
         "  --hub-brand-radius: .475rem;\n"
         "  --hub-brand-primary-rgb: 27, 132, 255;\n"
+        "  --hub-brand-primary-on-dark: rgb(50, 144, 255);\n"
+        "  --hub-brand-primary-on-dark-rgb: 50, 144, 255;\n"
         "  --hub-brand-accent-rgb: 40, 127, 185;\n"
+        "  --hub-brand-accent-on-dark: rgb(83, 153, 199);\n"
+        "  --hub-brand-accent-on-dark-rgb: 83, 153, 199;\n"
         "}"
     )
 
@@ -190,3 +194,35 @@ def test_the_slot_leaves_out_what_the_registry_draws(admin_slot):
 
     assert "/admin/backups" in drawn
     assert "/admin/users" not in drawn
+
+
+@pytest.mark.parametrize(
+    "colour", ["#1f6fa3", "#000000", "#003366", "#0b6fe0", "#e0e0e0"]
+)
+def test_a_brand_colour_reads_on_the_dark_theme(colour):
+    channels = [int(part) for part in shell.on_dark(colour).split(", ")]
+    behind = shell._luminance(shell.DARK_SURFACE)
+
+    assert (shell._luminance(channels) + 0.05) / (
+        behind + 0.05
+    ) >= shell.READABLE_CONTRAST
+
+
+def test_a_brand_colour_that_already_reads_stays_as_it_is():
+    assert shell.on_dark("#ffffff") == "255, 255, 255"
+    assert shell.on_dark("#e0e0e0") == "224, 224, 224"
+
+
+def test_a_colour_it_cannot_read_has_no_dark_tone():
+    assert shell.on_dark("hsl(10 20% 30%)") == ""
+
+    css = shell.brand_css({"accent": "hsl(10 20% 30%)"})
+
+    assert "--hub-brand-accent-on-dark" not in css
+
+
+def test_the_brand_says_its_dark_tones():
+    css = shell.brand_css({"accent": "#1f6fa3"})
+
+    assert "--hub-brand-accent-on-dark: rgb(" in css
+    assert "--hub-brand-accent-on-dark-rgb: " in css

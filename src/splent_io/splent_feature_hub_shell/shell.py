@@ -37,6 +37,10 @@ BRAND_TOKENS = ("primary", "primary_contrast", "accent", "font_body", "radius")
 # What would let a token's value end its declaration or the block.
 _UNSAFE = re.compile(r"[;{}<>]")
 
+# The lightest surface the dark theme draws text on (--hub-gray-200 in
+# hub_shell.css), and what text has to reach on it (WCAG AA).
+DARK_SURFACE = (38, 39, 47)
+READABLE_CONTRAST = 4.5
 _HEX = re.compile(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})")
 _RGB = re.compile(
     r"rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})\s*(?:[,/][^)]*)?\)"
@@ -75,10 +79,38 @@ def rgb(colour) -> str:
     return ""
 
 
+def _luminance(channels) -> float:
+    """WCAG 2's relative luminance of an (r, g, b)."""
+
+    def linear(channel):
+        value = channel / 255
+        return value / 12.92 if value <= 0.03928 else ((value + 0.055) / 1.055) ** 2.4
+
+    red, green, blue = (linear(channel) for channel in channels)
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def on_dark(colour) -> str:
+    """The r, g, b of COLOUR mixed with as little white as it takes to read on
+    every surface of the dark theme, as :func:`rgb` writes them. A brand is the
+    product's, so its dark tone cannot be written down in the stylesheet. ``""``
+    for a colour written in a way :func:`rgb` does not read."""
+    written = rgb(colour)
+    if not written:
+        return ""
+    channels = [int(part) for part in written.split(", ")]
+    behind = _luminance(DARK_SURFACE)
+    for step in range(21):
+        mixed = [round(c + (255 - c) * step / 20) for c in channels]
+        if (_luminance(mixed) + 0.05) / (behind + 0.05) >= READABLE_CONTRAST:
+            return ", ".join(str(part) for part in mixed)
+    return "255, 255, 255"
+
+
 def brand_css(tokens) -> Markup:
     """The ``:root`` block of the brand the skin reads: the tokens of
-    :data:`BRAND_TOKENS`, as ``--hub-brand-<name>``, and the r, g, b of the
-    primary and the accent.
+    :data:`BRAND_TOKENS`, as ``--hub-brand-<name>``, the r, g, b of the primary
+    and the accent, and their tones for the dark theme (:func:`on_dark`).
 
     Only these, and not theme's whole block: a feature's stylesheet that
     reads theme's --brand-* keeps, in the app shell, the fallbacks it was
@@ -92,6 +124,10 @@ def brand_css(tokens) -> Markup:
             lines.append(f"  --hub-brand-{name.replace('_', '-')}: {value};")
     for name in ("primary", "accent"):
         lines.append(f"  --hub-brand-{name}-rgb: {rgb(tokens.get(name))};")
+        dark = on_dark(tokens.get(name))
+        if dark:
+            lines.append(f"  --hub-brand-{name}-on-dark: rgb({dark});")
+            lines.append(f"  --hub-brand-{name}-on-dark-rgb: {dark};")
     return Markup(":root {\n" + "\n".join(lines) + "\n}")
 
 

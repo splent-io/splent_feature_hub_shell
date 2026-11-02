@@ -75,6 +75,26 @@ body.hub-error-body {
     -moz-osx-font-smoothing: grayscale;
 }
 
+/* The dark theme. Theme's tokens are written for the light one, and the code's
+   grey is the page's, so both turn round here. */
+html[data-bs-theme="dark"] {
+    --brand-bg: #15171c;
+    --brand-border: #1e2027;
+    --brand-heading: #f5f5f5;
+    --brand-text: #f5f5f5;
+    --brand-muted: #8a8fa0;
+    color-scheme: dark;
+}
+
+html[data-bs-theme="dark"] body.cms-public:has(.error-page),
+html[data-bs-theme="dark"] body.hub-error-body {
+    background: #0f1014;
+}
+
+html[data-bs-theme="dark"] main .error-page__code {
+    color: #363843;
+}
+
 /* The card stands alone: no header, no trail, no footer. */
 .cms-public:has(.error-page) .site-header,
 .cms-public:has(.error-page) .site-footer {

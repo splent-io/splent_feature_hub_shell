@@ -50,6 +50,13 @@ def init_feature(app):
         subfolder="dist",
         filename="hub_shell_error.css",
     )
+    register_asset(
+        "js",
+        "hub_shell.assets",
+        order=200,
+        subfolder="js",
+        filename="error_theme.js",
+    )
 
 
 def inject_context_vars(app):

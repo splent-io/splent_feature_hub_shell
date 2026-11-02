@@ -19,6 +19,8 @@
     {% endfor %}
     {% endif %}
     <title>{% block title %}{% endblock %} · {{ config.SITE_NAME or SPLENT_APP }}</title>
+    {# The theme the shell keeps (app.html), and nothing else can fail here. #}
+    {% if csp_nonce is defined %}<script nonce="{{ csp_nonce() }}">try{var m=localStorage.getItem('hub-theme');if(m==='system'){m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-bs-theme',m==='dark'?'dark':'light')}catch(e){}</script>{% endif %}
     {% if theme_tokens_css is defined %}<style nonce="{{ csp_nonce() }}">{{ theme_tokens_css | safe }}</style>{% endif %}
     <link rel="stylesheet" href="{{ url_for('hub_shell.assets', subfolder='dist', filename='hub_shell_error.css') }}">
 </head>
