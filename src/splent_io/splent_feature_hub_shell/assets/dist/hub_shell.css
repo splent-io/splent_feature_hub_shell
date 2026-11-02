@@ -12135,7 +12135,7 @@ textarea.form-control-lg {
     --hub-gray-300: #dbdfe9;
     --hub-gray-400: #c4cada;
     --hub-gray-500: #99a1b7;
-    --hub-gray-600: #78829d;
+    --hub-gray-600: #68718a;
     --hub-gray-700: #4b5675;
     --hub-gray-800: #252f4a;
     --hub-gray-900: #071437;
@@ -12221,8 +12221,11 @@ textarea.form-control-lg {
     --hub-warning-inverse: var(--hub-gray-900);
     --hub-danger-inverse: #fff;
     --hub-dark-inverse: #fff;
+    --hub-primary-text: color-mix(in srgb, var(--hub-primary), #000 20%);
     --hub-success-text: #067a2f;
+    --hub-info-text: var(--hub-info);
     --hub-warning-text: #7a5e00;
+    --hub-danger-text: #c8143f;
 
     /* The sidebar. */
     --hub-sidebar-width: 265px;
@@ -12240,7 +12243,7 @@ textarea.form-control-lg {
     --hub-sidebar-link-active-color: #fff;
     --hub-sidebar-icon-color: #c5c5d8;
     --hub-sidebar-icon-size: 1.5rem;
-    --hub-sidebar-heading-color: #646477;
+    --hub-sidebar-heading-color: #9aa1b6;
     --hub-sidebar-version-bg: rgba(63, 66, 84, .35);
     --hub-sidebar-version-color: #b5b5c3;
     --hub-sidebar-drawer-shadow: 0 1px 9px -3px rgba(0, 0, 0, .05);
@@ -12364,8 +12367,15 @@ textarea.form-control-lg {
     --hub-secondary-text: #fff;
     --hub-light-rgb: 27, 28, 34;
     --hub-light-active: #1f212a;
+    --hub-primary-text: var(--hub-brand-primary-on-dark, var(--hub-primary));
+    --hub-link: var(--hub-brand-accent-on-dark, var(--hub-brand-accent));
+    --hub-link-rgb: var(--hub-brand-accent-on-dark-rgb, var(--hub-brand-accent-rgb));
     --hub-success-text: var(--hub-success-active);
+    --hub-info-text: #b38cff;
     --hub-warning-text: var(--hub-warning-active);
+    --hub-danger-text: #ff6f92;
+    --hub-success-inverse: #0f1014;
+    --hub-warning-inverse: #0f1014;
 
     --hub-shadow-card: none;
     --hub-shadow-header: none;
@@ -12380,6 +12390,17 @@ textarea.form-control-lg {
     --hub-header-pill-hover-bg: #464852;
     --hub-header-pill-color: #fff;
     --hub-doi-label-bg: #26272f;
+}
+
+/* Logos are drawn for a light page, and many are dark wordmarks on nothing. */
+[data-bs-theme="dark"] .team-group__logo {
+    border-radius: .5rem;
+    background-color: #fff;
+}
+
+[data-bs-theme="dark"] img.card-img-top,
+[data-bs-theme="dark"] .media-detail__stage img {
+    background-color: #fff;
 }
 
 /* What Bootstrap 5.2 and AdminKit write in light colours outright. */
@@ -12404,6 +12425,13 @@ textarea.form-control-lg {
     --bs-body-color-rgb: var(--hub-body-color-rgb);
     --bs-body-bg: var(--hub-body-bg);
     --bs-body-bg-rgb: var(--hub-body-bg-rgb);
+    --bs-tertiary-bg: var(--hub-gray-100);
+    --bs-secondary-color: var(--hub-text-muted);
+
+    /* What the admin panel reads for its table's surface (panel.css). */
+    --s-surface: var(--hub-surface);
+    --s-bg: var(--hub-body-bg);
+    --s-primary-soft: var(--hub-primary-light);
 
     --bs-primary: var(--hub-primary);
     --bs-primary-rgb: var(--hub-primary-rgb);
@@ -12515,8 +12543,18 @@ b, strong { font-weight: var(--hub-fw-bold); }
 
 .text-muted { color: var(--hub-text-muted) !important; }
 .text-dark { color: var(--hub-gray-900) !important; }
+/* text-dark on a solid badge is written for a light page. On the dark theme it
+   turns light, on a colour that keeps its brightness, so a badge takes that
+   colour's own inverse. */
+.badge.bg-warning.text-dark { color: var(--hub-warning-inverse) !important; }
+.badge.bg-success.text-dark { color: var(--hub-success-inverse) !important; }
+.badge.bg-info.text-dark { color: var(--hub-info-inverse) !important; }
 .text-body { color: var(--hub-body-color) !important; }
-.text-primary { color: var(--hub-primary) !important; }
+.text-primary { color: var(--hub-primary-text) !important; }
+.text-success { color: var(--hub-success-text) !important; }
+.text-info { color: var(--hub-info-text) !important; }
+.text-warning { color: var(--hub-warning-text) !important; }
+.text-danger { color: var(--hub-danger-text) !important; }
 .link-primary { color: var(--hub-primary) !important; }
 .link-primary:hover, .link-primary:focus { color: var(--hub-primary-active) !important; }
 /* AdminKit writes its own colours into the text-bg-* utilities. */
@@ -12532,7 +12570,7 @@ b, strong { font-weight: var(--hub-fw-bold); }
 .lead { font-size: 1.15rem; font-weight: var(--hub-fw-normal); }
 
 code, kbd, pre, samp { font-family: var(--hub-font-mono); }
-code { color: var(--hub-info); }
+code { color: var(--hub-info-text); }
 
 hr {
     border-color: var(--hub-border-color);
@@ -13271,7 +13309,7 @@ hr {
     justify-content: center;
     border-radius: 50%;
     background-color: var(--hub-primary-light);
-    color: var(--hub-primary);
+    color: var(--hub-primary-text);
     font-size: 1.075rem;
     font-weight: var(--hub-fw-semibold);
     line-height: 1.5;
@@ -14346,11 +14384,11 @@ hr {
     border: 1px dashed;
 }
 
-.alert-primary { --bs-alert-color: var(--hub-primary); --bs-alert-bg: var(--hub-primary-light); --bs-alert-border-color: var(--hub-primary); }
+.alert-primary { --bs-alert-color: var(--hub-primary-text); --bs-alert-bg: var(--hub-primary-light); --bs-alert-border-color: var(--hub-primary); }
 .alert-success { --bs-alert-color: var(--hub-success-text); --bs-alert-bg: var(--hub-success-light); --bs-alert-border-color: var(--hub-success); }
-.alert-info { --bs-alert-color: var(--hub-info); --bs-alert-bg: var(--hub-info-light); --bs-alert-border-color: var(--hub-info); }
+.alert-info { --bs-alert-color: var(--hub-info-text); --bs-alert-bg: var(--hub-info-light); --bs-alert-border-color: var(--hub-info); }
 .alert-warning { --bs-alert-color: var(--hub-warning-text); --bs-alert-bg: var(--hub-warning-light); --bs-alert-border-color: var(--hub-warning); }
-.alert-danger { --bs-alert-color: var(--hub-danger-active); --bs-alert-bg: var(--hub-danger-light); --bs-alert-border-color: var(--hub-danger); }
+.alert-danger { --bs-alert-color: var(--hub-danger-text); --bs-alert-bg: var(--hub-danger-light); --bs-alert-border-color: var(--hub-danger); }
 .alert-secondary,
 .alert-light { --bs-alert-color: var(--hub-gray-800); --bs-alert-bg: var(--hub-gray-100); --bs-alert-border-color: var(--hub-gray-300); }
 .alert-dark { --bs-alert-color: #fff; --bs-alert-bg: var(--hub-dark); --bs-alert-border-color: var(--hub-dark); }
