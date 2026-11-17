@@ -2628,6 +2628,15 @@ hr {
     gap: 0 .75rem;
 }
 
+/* An address has no spaces to break at, and a flex item does not shrink
+   below its content: a long one (vicerrectorado_academico@unemi.edu.ec) ran
+   past a 320px screen on /team and on the member's page. */
+.member-card__links a,
+.member-contact a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 /* A member's own page: the photo and what team says about them, in a card. */
 .hub-content .member-detail {
     max-width: none;
