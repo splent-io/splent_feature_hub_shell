@@ -70,14 +70,14 @@ def test_a_token_cannot_end_the_block():
 
 
 def test_a_repository_on_github():
-    source = shell.repository("https://github.com/diverso-lab/uvlhub/")
+    source = shell.repository("https://github.com/acme/hub/")
 
     assert source == {
-        "url": "https://github.com/diverso-lab/uvlhub",
+        "url": "https://github.com/acme/hub",
         "label": "Repository on GitHub",
         "icon": "github",
         "forge": "GitHub",
-        "releases": "https://github.com/diverso-lab/uvlhub/releases/tag/{tag}",
+        "releases": "https://github.com/acme/hub/releases/tag/{tag}",
     }
 
 
@@ -117,13 +117,13 @@ def test_the_labels_go_through_gettext():
 
 @pytest.mark.parametrize("version", ["2.12.1", "v2.12.1"])
 def test_the_release_carries_the_v_of_its_tag(version):
-    source = shell.repository("https://github.com/diverso-lab/uvlhub")
+    source = shell.repository("https://github.com/acme/hub")
 
     found = shell.release(version, source)
 
     assert found == {
         "tag": "v2.12.1",
-        "url": "https://github.com/diverso-lab/uvlhub/releases/tag/v2.12.1",
+        "url": "https://github.com/acme/hub/releases/tag/v2.12.1",
         "title": "View source code in GitHub",
     }
 

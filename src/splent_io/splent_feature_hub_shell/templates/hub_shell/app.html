@@ -2,7 +2,7 @@
 <html lang="{{ html_lang | default('en') }}">
 {#- The hub's application shell, shell('app') of every hub of the line.
     Bootstrap 5.3 (MIT) gives the components; the frame is
-    the shell's own, drawn to look like uvlhub.io: a dark sidebar that folds
+    the shell's own, drawn to the line's reference look: a dark sidebar that folds
     to a rail on a desktop and slides over the page on a phone, a header
     with the search, the buttons and the account menu, a band with the
     page's title, the content and the credits. The skin (hub_shell.css)
@@ -86,7 +86,7 @@
 
     {# The reader's mode (Light, Dark or System, the header's Mode menu),
        applied before the page is drawn so it does not flash light first.
-       Light unless the reader chose another, as on uvlhub.io. #}
+       Light unless the reader chose another, as on the reference hub. #}
     <script nonce="{{ csp_nonce() }}">try{var m=localStorage.getItem('hub-theme');if(m==='system'){m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-bs-theme',m==='dark'?'dark':'light')}catch(e){}</script>
 
     {# The brand the skin reads, from theme's tokens: the primary, its
@@ -419,7 +419,7 @@
         <main id="content" class="hub-content{{ ' hub-content-untitled' if not page_title or '<h1' in page_content }}" tabindex="-1">
 
             {#- The trail, under the band. Its room is kept on a page without
-                one, as uvlhub.io does, so every page starts its content at
+                one, as the reference hub does, so every page starts its content at
                 the same height. -#}
             <div class="hub-breadcrumb">{% block breadcrumb %}{% endblock %}</div>
 

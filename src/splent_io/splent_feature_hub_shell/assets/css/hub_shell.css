@@ -1,11 +1,11 @@
 /* The hub shell's skin over Bootstrap 5.3, which the shell takes from npm
  * and bundles before this file.
  *
- * It draws the look every hub of the line shares, the one uvlhub.io has:
- * Inter, a dark sidebar that folds to a rail, a white header, cards with a
- * hairline and a soft shadow, flat buttons. Its values were measured on
- * uvlhub.io, the line's first hub (where a comment says "as on uvlhub.io",
- * that is where the value comes from), and are written once, as the
+ * It draws the look every hub of the line shares: Inter, a dark sidebar that
+ * folds to a rail, a white header, cards with a hairline and a soft shadow,
+ * flat buttons. Its values were measured on the line's first hub, the
+ * reference hub (where a comment says "as on the reference hub", that is
+ * where the value comes from), and are written once, as the
  * --hub-* tokens below.
  *
  * The brand is the product's, from theme's tokens (THEME_TOKENS and the
@@ -156,7 +156,7 @@
     --hub-shadow-tooltip: 0 0 30px 0 rgba(0, 0, 0, .15);
     --hub-transition: .15s ease;
 
-    /* Focus, for the keyboard (uvlhub.io draws none): a ring on the light
+    /* Focus, for the keyboard (the reference hub draws none): a ring on the light
        surfaces, a lighter one on the dark sidebar. */
     /* The focus: a solid ring of the primary, darkened, with a gap of the
        surface between it and the control, so it reads on any background
@@ -270,7 +270,7 @@
 
 /* The dark mode, chosen from the header's Mode menu (scripts.js writes
    data-bs-theme on <html>, as Bootstrap 5.3 does; 5.2 has no modes of its
-   own). uvlhub.io's dark values: the greys turn round, the surfaces darken
+   own). The reference hub's dark values: the greys turn round, the surfaces darken
    and the colours take their dark shades. The brand stays the product's:
    its tones are mixed with the dark surface. Everything the skin draws
    reads these tokens, so this block is the whole of it. */
@@ -468,7 +468,7 @@ h4, .h4 { font-size: 1.25rem; }
 h5, .h5 { font-size: 1.15rem; }
 h6, .h6 { font-size: 1.075rem; }
 
-/* Bootstrap's size utilities, in uvlhub.io's scale. */
+/* Bootstrap's size utilities, in the reference hub's scale. */
 .fs-1 { font-size: 1.75rem !important; }
 .fs-2 { font-size: 1.5rem !important; }
 .fs-3 { font-size: 1.35rem !important; }
@@ -476,7 +476,7 @@ h6, .h6 { font-size: 1.075rem; }
 .fs-5 { font-size: 1.15rem !important; }
 .fs-6 { font-size: 1.075rem !important; }
 
-/* The large sizes grow with the screen below 1200px, as uvlhub.io's do. */
+/* The large sizes grow with the screen below 1200px, as the reference hub's do. */
 @media (max-width: 1199.98px) {
     h1, .h1 { font-size: calc(1.3rem + .6vw); }
     h2, .h2 { font-size: calc(1.275rem + .3vw); }
@@ -537,7 +537,7 @@ hr {
 
 .shadow-sm { box-shadow: var(--hub-shadow-sm) !important; }
 
-/* A focus ring of its own, for the keyboard only (uvlhub.io draws none). */
+/* A focus ring of its own, for the keyboard only (the reference hub draws none). */
 :focus-visible {
     outline: var(--hub-focus-width) solid var(--hub-focus-color);
     outline-offset: 2px;
@@ -665,7 +665,7 @@ hr {
     list-style: none;
 }
 
-/* Each entry, and each heading, a hair in from the left, as uvlhub.io's
+/* Each entry, and each heading, a hair in from the left, as the reference hub's
    menu indents them. */
 .hub-sidebar .sidebar-item {
     margin-left: .115rem;
@@ -754,7 +754,7 @@ hr {
 .hub-sidebar .sidebar-header {
     display: block;
     margin: 0 0 0 .115rem;
-    /* uvlhub.io's heading sits in an entry of its own: its .15rem and a
+    /* The reference hub's heading sits in an entry of its own: its .15rem and a
        taller line below the words. */
     padding: calc(1.25rem + .65rem) 1rem .875rem;
     background: transparent;
@@ -902,7 +902,7 @@ hr {
         transition: transform .3s ease;
     }
 
-    /* No logo row and no release in the drawer, as on uvlhub.io. */
+    /* No logo row and no release in the drawer, as on the reference hub. */
     .hub-sidebar-brand,
     .hub-sidebar-footer {
         display: none;
@@ -941,7 +941,7 @@ hr {
         flex-direction: column;
         align-items: flex-start;
         width: var(--hub-header-drawer-width);
-        /* The search button where uvlhub.io has it, near the top left. */
+        /* The search button where the reference hub has it, near the top left. */
         padding: 1.25rem .5rem;
         background-color: var(--hub-surface);
         transform: translateX(100%);
@@ -1103,7 +1103,7 @@ hr {
 }
 
 /* The account is its initials, at the end of the header, without a box
-   around them (uvlhub.io's), so its menu ends at the gutter too. */
+   around them (the reference hub's), so its menu ends at the gutter too. */
 .hub-user-toggle,
 .hub-user-toggle:hover,
 .hub-user-toggle[aria-expanded="true"] {
@@ -1190,7 +1190,7 @@ hr {
     color: var(--hub-primary);
 }
 
-/* A menu among the buttons (Download all) is a soft pill, as on uvlhub.io. */
+/* A menu among the buttons (Download all) is a soft pill, as on the reference hub. */
 .hub-header-slot .dropdown > .nav-link,
 .hub-header-slot .dropdown > .btn {
     background-color: var(--hub-header-pill-bg);
@@ -1375,7 +1375,7 @@ hr {
 }
 
 /* A page that draws its own heading starts where the band would end, as
-   under uvlhub.io's empty toolbar. */
+   under the reference hub's empty toolbar. */
 .hub-content-untitled {
     padding-top: calc(2 * var(--hub-toolbar-padding-y));
 }
@@ -1429,7 +1429,7 @@ hr {
     color: var(--hub-gray-600);
 }
 
-/* On a phone the link comes first, centred, as on uvlhub.io. */
+/* On a phone the link comes first, centred, as on the reference hub. */
 @media (max-width: 767.98px) {
     .hub-footer {
         flex-direction: column-reverse;
@@ -1459,7 +1459,7 @@ hr {
 
 /* ── Components: the grid ──────────────────────────────────────────────── */
 
-/* Bootstrap's gutter, 1.5rem, as on uvlhub.io: AdminKit's build sets 24px,
+/* Bootstrap's gutter, 1.5rem, as on the reference hub: AdminKit's build sets 24px,
    which leaves every column a few pixels narrower (the home's lead wraps
    to three lines). A row that names its own gutter (g-4, gx-md-2) keeps it. */
 .row:not([class^="g-"], [class*=" g-"], [class^="gx-"], [class*=" gx-"]) {
@@ -1485,7 +1485,7 @@ hr {
     box-shadow: var(--hub-shadow-card);
 }
 
-/* Cards carry no margin of their own, as in Bootstrap and on uvlhub.io (a
+/* Cards carry no margin of their own, as in Bootstrap and on the reference hub (a
    list that lays them out with a gap gets just the gap). Cards stacked in
    the flow of a column or of the page are kept apart. */
 .hub-content > .card + .card,
@@ -1594,9 +1594,9 @@ hr {
     --bs-btn-border-radius: var(--hub-radius-lg);
 }
 
-/* An icon of 24px, as uvlhub.io leaves it, in a button of the normal
+/* An icon of 24px, as the reference hub leaves it, in a button of the normal
    size or larger; a small button keeps it to its text. Two steps for the
-   icons uvlhub.io draws smaller in a button (Cite us!'s heart). */
+   icons the reference hub draws smaller in a button (Cite us!'s heart). */
 .btn .splent-icon {
     width: var(--hub-btn-icon-size);
     height: var(--hub-btn-icon-size);
@@ -2155,7 +2155,7 @@ hr {
 .modal-header .btn-close {
     width: 2.75rem;
     height: 2.75rem;
-    /* In the header's flow, as uvlhub.io's close button is: it sets the
+    /* In the header's flow, as the reference hub's close button is: it sets the
        header's height, and the title sits in its middle. */
     margin: 0 0 0 auto;
     padding: 0;
@@ -2286,9 +2286,9 @@ hr {
     border-bottom-width: 0;
 }
 
-/* A table's head in small muted capitals, as uvlhub.io draws its lists.
+/* A table's head in small muted capitals, as the reference hub draws its lists.
    A head in one of Bootstrap's colours (table-light, table-dark) is a band
-   of plain words instead, as uvlhub.io's profile draws its datasets. */
+   of plain words instead, as the reference hub's profile draws its datasets. */
 .table > thead > tr > th,
 .table > thead > tr > td {
     color: var(--hub-text-muted);
@@ -2388,7 +2388,7 @@ hr {
 /* ── Pages: the home page (public's public/index.html) ────────────────── */
 
 /* public's two columns (its home.css, which loads after this file), the
-   top datasets and the cards beside them, laid out as uvlhub.io's col-xl-8
+   top datasets and the cards beside them, laid out as the reference hub's col-xl-8
    and col-xl-4: the grid's gutter between them, and one under the other
    below 1200px. */
 .hub-content .home-columns {
@@ -2405,7 +2405,7 @@ hr {
 }
 
 /* The cards of the side column, the product's and the ones features put
-   there (statistics' counters, citation's), a step apart as on uvlhub.io,
+   there (statistics' counters, citation's), a step apart as on the reference hub,
    from the top of the column. */
 .hub-content .home-columns__aside {
     gap: var(--hub-card-gap);
@@ -2422,9 +2422,9 @@ hr {
     margin-bottom: var(--hub-card-gap);
 }
 
-/* explore's "Explore more datasets" in that slot: uvlhub.io's magnifier,
+/* explore's "Explore more datasets" in that slot: the reference hub's magnifier,
    20px whatever the root, so a 24px icon box, close to the words.
-   The box makes the button as tall as uvlhub.io's, 46px (45px on a phone),
+   The box makes the button as tall as the reference hub's, 46px (45px on a phone),
    and the gap as wide, 221px in all. */
 .hub-content .datasets-home-explore {
     gap: .3rem;
@@ -2460,14 +2460,14 @@ hr {
 
 /* team draws each role as a header (its logo, name, description and
    website) followed by its members, all of them siblings in one container.
-   uvlhub.io draws each organisation as a card, three to a row: the logo,
+   The reference hub draws each organisation as a card, three to a row: the logo,
    the name, the description, the people, and the website in a footer,
    every footer of a row at the same height. Here the container is a grid
    of bands of five rows (logo, name, description, people, website) and a
    gap: each header is the card, spanning its band's five rows as a
    subgrid, and its members sit on the fourth row of the same column, over
    the card. One column on a phone, two from 768px, three from 992px, as
-   uvlhub.io's. Each role finds its column and band from its place among
+   the reference hub's. Each role finds its column and band from its place among
    the headers, set below for up to twelve organisations. */
 .hub-content .container.section:has(> .team-group) {
     --team-cols: 1;

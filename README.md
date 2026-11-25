@@ -14,7 +14,7 @@ sync with the source. It requires theme and auth.
 
 The look is a dark sidebar that folds to a rail, a white header, cards with
 a hairline and a soft shadow, and Inter, on Bootstrap 5.2. Its values were
-measured on uvlhub.io, the line's first hub.
+measured on the line's first hub, the reference hub the comments name.
 
 ## The shells
 

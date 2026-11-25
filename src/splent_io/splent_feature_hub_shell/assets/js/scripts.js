@@ -22,7 +22,7 @@
  *   the skin rings a field only when the keyboard reached it.
  * - The header's menus open right under it, and the account menu and the
  *   menus features put among the header's buttons open on hover from a
- *   desktop, as uvlhub.io's do; a click on an open one leaves it open.
+ *   desktop, as the reference hub's do; a click on an open one leaves it open.
  * - Bootstrap starts no tooltip or popover by itself. Every element that asks for one with data-bs-toggle gets it
  *   once the page is parsed. Content a feature draws later starts its own.
  */
@@ -191,7 +191,7 @@ window.bootstrap = bootstrap;
     function hoverDropdowns() {
         if (!window.bootstrap || !window.matchMedia('(hover: hover)').matches) return;
         // The account menu, and the menus features put among the header's
-        // buttons (Download all), as uvlhub.io opens them.
+        // buttons (Download all), as the reference hub opens them.
         const toggles = new Set(document.querySelectorAll(
             '[data-hub-hover-dropdown], .hub-header-actions .hub-header-slot [data-bs-toggle="dropdown"]'));
         toggles.forEach((toggle) => {
@@ -215,7 +215,7 @@ window.bootstrap = bootstrap;
         });
         // The pointer opened the menu on its way to the button, so a click
         // there finds it open: Bootstrap would toggle it shut, and nothing
-        // reopens it while the pointer stays. On uvlhub.io the click leaves
+        // reopens it while the pointer stays. On the reference hub the click leaves
         // it open. Bootstrap listens on the document while the click goes
         // down, so this listens on the window, before it. A click from the
         // keyboard (Enter or Space, detail 0) still toggles the menu.
