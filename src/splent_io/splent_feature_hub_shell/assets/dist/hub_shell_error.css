@@ -1,6 +1,6 @@
 /* The hub's error card: a white card in the middle of a grey screen,
  * without the sidebar or the header, the title, a line, the code where
- * uvlhub.io draws its illustration, and a button home.
+ * the reference hub draws its illustration, and a button home.
  *
  * Two kinds of page wear it, with the same markup (.error-page and its
  * __code, __title and __text, then a .btn-primary):
@@ -163,7 +163,7 @@ main .error-page__text {
     font-weight: 500;
 }
 
-/* The code, in the square uvlhub.io gives its illustration, in the grey of
+/* The code, in the square the reference hub gives its illustration, in the grey of
    the illustration's numbers. */
 main .error-page__code {
     order: 3;
@@ -181,7 +181,7 @@ main .error-page__code {
     letter-spacing: -.02em;
 }
 
-/* A small primary button, as uvlhub.io's "Return home". */
+/* A small primary button, as the reference hub's "Return home". */
 main .error-page .btn {
     order: 4;
     display: inline-flex;

@@ -54,9 +54,9 @@
       "sha384": "DOPnSv/brkpfiRslbDmdsnclGaVM7bB1sK5SiR1qcQsvz8C374MXAClH8XvA5bVk"
     },
     "hub_shell.css": {
-      "size": 371978,
-      "sha256": "18091b15c86dd9b70ab2ea41ecc954abd36f491e14d00a1d236999977bc3dad3",
-      "sha384": "ZHxbW50hCKfocXYPbhWkZ8YLZqzliaBNG3Oe6GwyWkHrCAO5H1VBdM/amwUdNI6T"
+      "size": 372179,
+      "sha256": "fc12e354ddb37f6caec5beb544fe0ef4b71a62a7a56759e7fc043e325086a8da",
+      "sha384": "uV/1lt3vcHv4qI6RhHAxDQDcw5S8vbiwa8OhztAVxKT0FyLnh5r4CS84b753XBk1"
     },
     "hub_shell_error.bundle.js": {
       "size": 0,
@@ -64,9 +64,9 @@
       "sha384": "OLBgp1GsljhM2TJ+sbHjaiH9txEUvgdDTAzHv2P24donTt6/529l+9Ua0vFImLlb"
     },
     "hub_shell_error.css": {
-      "size": 6436,
-      "sha256": "009113c43dbcdc76d6faae05a9b8882c2bcabdb5d55fb4601916216c3d158da5",
-      "sha384": "52BIIWNU6KgJwcGqD1ihOc4D1YUqkBUO/65l8CrwSDd691NcKUvoZgpK8gx1ONNE"
+      "size": 6460,
+      "sha256": "0c017928fc31e6bde24840e05f07c95b9a9f3a2655ccf04044efd45d47ca94fb",
+      "sha384": "Ypg+9Jf78BOLOWnuN42YHM+Sy13yeGQPbWaqf4dfkoxPNW4Q+fYNMhSqYADUkf9h"
     }
   },
   "bundled": [
